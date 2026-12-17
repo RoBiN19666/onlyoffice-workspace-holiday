@@ -78,7 +78,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=28';
+                css.href = '/holiday/holiday.css?v=29';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -168,6 +168,8 @@
         var snowCanvas = null;
         var snowCtx = null;
         var flakes = [];
+        var snowRaf = 0;
+        var snowLast = 0;
 
         // ------------------------------------------------------------- snow
         function sizeSnow() {
@@ -214,6 +216,18 @@
             }
             snowCtx.globalAlpha = 1;
         }
+        var SNOW_INTERVAL = 41; // ~24 fps: smooth enough for falling snow
+        function snowTick(time) {
+            snowRaf = 0;
+            if (!enabled || reduced || !snowCtx) return;
+            if (snowLast && (time - snowLast) < SNOW_INTERVAL) {
+                snowRaf = window.requestAnimationFrame(snowTick);
+                return;
+            }
+            snowLast = time;
+            drawSnow(time);
+            snowRaf = window.requestAnimationFrame(snowTick);
+        }
         function startSnow() {
             if (reduced) return;
             if (!snowCanvas) {
@@ -228,17 +242,25 @@
             }
             sizeSnow();
             makeFlakes();
+            if (!snowRaf) {
+                snowLast = 0;
+                snowRaf = window.requestAnimationFrame(snowTick);
+            }
         }
         function stopSnow() {
+            if (snowRaf) {
+                window.cancelAnimationFrame(snowRaf);
+                snowRaf = 0;
+            }
             if (snowCtx && snowCanvas) {
                 snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
             }
         }
 
         // ------------------------------------------------- decorative FX
-        // All twinkling is driven by one ~24 fps timer instead of many CSS
-        // animations: the look stays, but the compositor runs far fewer times.
-        var FX_INTERVAL = 41;
+        // Twinkling of lights is slow, so ~15 fps is plenty and keeps the
+        // compositor quiet; snow has its own smoother ~24 fps loop.
+        var FX_INTERVAL = 66;
         function tickFx(time) {
             fxRaf = 0;
             if (!enabled || reduced) return;
@@ -286,7 +308,6 @@
                     pr.el.style.opacity = (0.85 * (1 - age / 5.5)).toFixed(2);
                 }
             }
-            if (snowCanvas && snowCtx) drawSnow(time);
             fxRaf = window.requestAnimationFrame(tickFx);
         }
         function startFx() {
