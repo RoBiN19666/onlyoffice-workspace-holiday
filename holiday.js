@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=17';
+            css.href = '/holiday/holiday.css?v=18';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -145,6 +145,16 @@
         if (light && document.documentElement) {
             document.documentElement.classList.add('xin-light');
         }
+        // the portal can switch themes without a full reload; follow the change
+        window.setInterval(function () {
+            var nowLight = detectLightTheme();
+            if (nowLight !== light) {
+                light = nowLight;
+                if (document.documentElement) {
+                    document.documentElement.classList.toggle('xin-light', light);
+                }
+            }
+        }, 4000);
         var snowCanvas = null;
         var snowCtx = null;
         var flakes = [];
