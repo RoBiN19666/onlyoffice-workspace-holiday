@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=13';
+            css.href = '/holiday/holiday.css?v=14';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -339,12 +339,12 @@
         var printLayer = null;
         var printFlip = 1;
         var PRINT_SVG =
-            '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-            '<ellipse cx="8" cy="10.2" rx="4" ry="3.2"/>' +
-            '<circle cx="4.2" cy="5.8" r="1.5"/>' +
-            '<circle cx="6.9" cy="4.2" r="1.5"/>' +
-            '<circle cx="9.8" cy="4.4" r="1.5"/>' +
-            '<circle cx="12.3" cy="6.4" r="1.4"/>' +
+            '<svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<ellipse cx="11" cy="14.3" rx="5.6" ry="4.4"/>' +
+            '<circle cx="5.4" cy="8.8" r="2.1"/>' +
+            '<circle cx="9.2" cy="6.2" r="2.1"/>' +
+            '<circle cx="13.2" cy="6.5" r="2.1"/>' +
+            '<circle cx="16.6" cy="9.4" r="1.9"/>' +
             '</svg>';
         function ensurePrintLayer() {
             if (printLayer && printLayer.isConnected) return printLayer;
@@ -354,21 +354,25 @@
             document.body.appendChild(printLayer);
             return printLayer;
         }
-        function dropPrint(x) {
+        function dropPrint(cx, size, baseY) {
             if (!enabled || !isAuth || reduced) return;
             var layer = ensurePrintLayer();
+            var s = Math.max(14, Math.round(size * 0.3));
             var p = document.createElement('div');
             p.className = 'xin-print';
-            p.style.left = Math.round(x) + 'px';
-            p.style.bottom = 'calc(var(--xin-field-h) * 0.35)';
+            p.style.width = s + 'px';
+            p.style.height = s + 'px';
+            p.style.left = Math.round(cx - s / 2) + 'px';
+            // bottom of the runner is at field*0.38; feet sit above that by
+            // (1 - baseY) of the rabbit's height (baseY is measured from the top)
+            p.style.bottom = 'calc(var(--xin-field-h) * .38 + ' + Math.round((1 - baseY) * size) + 'px)';
             printFlip = -printFlip;
-            p.style.marginBottom = (printFlip < 0 ? 3 : 0) + 'px';
-            p.style.transform = 'rotate(' + (printFlip < 0 ? -10 : 9) + 'deg)';
+            p.style.transform = 'rotate(' + (printFlip < 0 ? -8 : 8) + 'deg)';
             p.innerHTML = PRINT_SVG;
             layer.appendChild(p);
             window.setTimeout(function () {
                 if (p.parentNode) p.parentNode.removeChild(p);
-            }, 5200);
+            }, 5800);
         }
         function startRabbit(runner, hop) {
             if (reduced || rabbitRaf) return;
@@ -393,7 +397,15 @@
                 var nt = t + dt;
                 var landed = nt >= period;
                 t = landed ? nt - period : nt;
-                if (landed) dropPrint(x + size * 0.45);
+                if (landed) {
+                    // both paws land at once: front at x=44, back at x=66 in the
+                    // SVG; mirrored when the rabbit runs to the right
+                    var flip = dir > 0;
+                    var fx = (flip ? 100 - 44 : 44) / 100 * size;
+                    var bx = (flip ? 100 - 66 : 66) / 100 * size;
+                    dropPrint(x + fx, size, 0.825);
+                    dropPrint(x + bx, size, 0.848);
+                }
                 var w = window.innerWidth || 1200;
                 if (dir > 0 && x > w - hopDist) dir = -1;
                 else if (dir < 0 && x < hopDist) dir = 1;
