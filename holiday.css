@@ -29,10 +29,9 @@
   margin-left: -3.5px;
   border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
   background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--c) 45%, rgba(0, 0, 0, .28) 100%);
-  box-shadow: 0 0 3px var(--c), 0 0 7px var(--c);
+  box-shadow: 0 0 4px var(--c);
   opacity: .85;
   animation: xin-bulb-twinkle 3s ease-in-out infinite;
-  will-change: opacity;
 }
 @keyframes xin-bulb-twinkle {
   0%, 100% { opacity: .55; }
@@ -477,7 +476,7 @@ html.xin-light #xin-garland .xin-wire path {
   stroke: rgba(95, 115, 145, .85);
 }
 html.xin-light .xin-bulb {
-  box-shadow: 0 0 3px var(--c), 0 0 7px var(--c), 0 0 0 1px rgba(0, 0, 0, .18);
+  box-shadow: 0 0 4px var(--c), 0 0 0 1px rgba(0, 0, 0, .18);
 }
 
 /* --- disabled state --- */

@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=23';
+            css.href = '/holiday/holiday.css?v=24';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -167,7 +167,7 @@
             snowCanvas.height = window.innerHeight;
         }
         function makeFlakes() {
-            var count = Math.max(14, Math.min(38, Math.floor(window.innerWidth / 36)));
+            var count = Math.max(12, Math.min(26, Math.floor(window.innerWidth / 46)));
             flakes = [];
             for (var i = 0; i < count; i++) {
                 flakes.push({
@@ -249,7 +249,7 @@
             }
             var colors = ['#ffd84a', '#ff5a5f', '#7fe0a8', '#7fb8ff', '#ffb347', '#ff8fd0'];
             var bulbs = '';
-            var step = 24;
+            var step = 34;
             var idx = 0;
             for (var bx = 12; bx < w; bx += step, idx++) {
                 var u = (bx % period) / period;
