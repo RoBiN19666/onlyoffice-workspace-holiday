@@ -32,7 +32,7 @@
         try { window.localStorage.removeItem(key); } catch (e) { /* private mode */ }
     }
 
-    // The decoration lives from 25 December (local time) to the end of 14 January.
+    // The decoration lives from 18 December (local time) to the end of 14 January.
     // Override for a preview: ?xinny=eve, ?xinny=ny or ?xinny=off.
     function seasonInfo() {
         var forced = /[?&]xinny=([a-z0-9]+)/i.exec(window.location.search || '');
@@ -44,14 +44,14 @@
         var now = new Date();
         var year = now.getFullYear();
         var seasonYear;
-        if (now.getMonth() === 11 && now.getDate() >= 25) {
+        if (now.getMonth() === 11 && now.getDate() >= 18) {
             seasonYear = year + 1;
         } else if (now.getMonth() === 0 && now.getDate() <= 14) {
             seasonYear = year;
         } else {
             return null;
         }
-        var start = new Date(seasonYear - 1, 11, 25, 0, 0, 0, 0);
+        var start = new Date(seasonYear - 1, 11, 18, 0, 0, 0, 0);
         var newYear = new Date(seasonYear, 0, 1, 0, 0, 0, 0);
         var end = new Date(seasonYear, 0, 15, 0, 0, 0, 0);
         if (now < start || now >= end) return null;
@@ -75,7 +75,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=3';
+            css.href = '/holiday/holiday.css?v=4';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
