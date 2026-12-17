@@ -78,7 +78,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=26';
+                css.href = '/holiday/holiday.css?v=27';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -108,6 +108,13 @@
         var garland = null;
         var tree = null;
         var authWish = null;
+        var bulbEls = [];
+        var lightEls = [];
+        var starEl = null;
+        var sparkEls = [];
+        var fxRaf = 0;
+        var fxLast = 0;
+        var prints = [];
         var isEditor = /(?:^|\/)(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|presentationeditor/i.test(window.location.pathname || '');
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
@@ -161,7 +168,6 @@
         var snowCanvas = null;
         var snowCtx = null;
         var flakes = [];
-        var snowRaf = 0;
 
         // ------------------------------------------------------------- snow
         function sizeSnow() {
@@ -188,16 +194,8 @@
                 });
             }
         }
-        var snowLast = 0;
-        function tickSnow(time) {
-            snowRaf = 0;
-            if (!enabled || !snowCtx) return;
-            // ~20 fps is enough for slow snow and cuts the CPU/GPU cost
-            if (snowLast && (time - snowLast) < 46) {
-                snowRaf = window.requestAnimationFrame(tickSnow);
-                return;
-            }
-            snowLast = time;
+        function drawSnow(time) {
+            if (!snowCtx || !snowCanvas) return;
             var w = snowCanvas.width;
             var h = snowCanvas.height;
             snowCtx.clearRect(0, 0, w, h);
@@ -215,10 +213,9 @@
                 snowCtx.fill();
             }
             snowCtx.globalAlpha = 1;
-            snowRaf = window.requestAnimationFrame(tickSnow);
         }
         function startSnow() {
-            if (reduced || snowRaf) return;
+            if (reduced) return;
             if (!snowCanvas) {
                 snowCanvas = document.createElement('canvas');
                 snowCanvas.id = 'xin-snow';
@@ -231,15 +228,76 @@
             }
             sizeSnow();
             makeFlakes();
-            snowRaf = window.requestAnimationFrame(tickSnow);
         }
         function stopSnow() {
-            if (snowRaf) {
-                window.cancelAnimationFrame(snowRaf);
-                snowRaf = 0;
-            }
             if (snowCtx && snowCanvas) {
                 snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            }
+        }
+
+        // ------------------------------------------------- decorative FX
+        // All twinkling is driven by one ~15 fps timer instead of many CSS
+        // animations: the look stays, but the compositor runs far fewer times.
+        var FX_INTERVAL = 66;
+        function tickFx(time) {
+            fxRaf = 0;
+            if (!enabled || reduced) return;
+            if (fxLast && (time - fxLast) < FX_INTERVAL) {
+                fxRaf = window.requestAnimationFrame(tickFx);
+                return;
+            }
+            fxLast = time;
+            var t = time / 1000;
+            var i, b;
+            for (i = 0; i < bulbEls.length; i++) {
+                b = bulbEls[i];
+                if (b.__ph === undefined) {
+                    b.__ph = (i * 2.1) % 6.283;
+                    b.__sp = 1.5 + (i % 5) * 0.38;
+                }
+                b.style.opacity = (0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * b.__sp + b.__ph))).toFixed(2);
+            }
+            for (i = 0; i < lightEls.length; i++) {
+                b = lightEls[i];
+                if (b.__ph === undefined) {
+                    b.__ph = (i * 1.3) % 6.283;
+                    b.__sp = 1.4 + (i % 4) * 0.4;
+                }
+                b.style.opacity = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * b.__sp + b.__ph))).toFixed(2);
+            }
+            if (starEl) {
+                starEl.style.opacity = (0.85 + 0.15 * (0.5 + 0.5 * Math.sin(t * 1.9))).toFixed(2);
+            }
+            for (i = 0; i < sparkEls.length; i++) {
+                b = sparkEls[i];
+                if (b.__ph === undefined) {
+                    b.__ph = (i * 1.9) % 6.283;
+                    b.__sp = 1.6 + (i % 3) * 0.5;
+                }
+                b.style.opacity = (0.2 + 0.75 * (0.5 + 0.5 * Math.sin(t * b.__sp + b.__ph))).toFixed(2);
+            }
+            for (i = prints.length - 1; i >= 0; i--) {
+                var pr = prints[i];
+                var age = t - pr.born;
+                if (!pr.el.parentNode || age >= 5.5) {
+                    if (pr.el.parentNode) pr.el.parentNode.removeChild(pr.el);
+                    prints.splice(i, 1);
+                } else {
+                    pr.el.style.opacity = (0.85 * (1 - age / 5.5)).toFixed(2);
+                }
+            }
+            if (snowCanvas && snowCtx) drawSnow(time);
+            fxRaf = window.requestAnimationFrame(tickFx);
+        }
+        function startFx() {
+            if (fxRaf || reduced || !enabled) return;
+            fxLast = 0;
+            fxRaf = window.requestAnimationFrame(tickFx);
+        }
+        function stopFx() {
+            if (fxRaf) {
+                window.cancelAnimationFrame(fxRaf);
+                fxRaf = 0;
             }
         }
 
@@ -262,14 +320,13 @@
                 var u = (bx % period) / period;
                 var y = base + 4 * u * (1 - u) * sag;
                 var c = colors[idx % colors.length];
-                var dur = (2.4 + ((bx * 7919) % 2100) / 1000).toFixed(2);
-                var delay = (((bx * 3571) % 3500) / 1000).toFixed(2);
-                bulbs += '<span class="xin-bulb' + (idx % 3 === 0 ? ' xin-bulb-anim' : '') + '" style="left:' + bx + 'px;top:' + y.toFixed(1) +
-                    'px;--c:' + c + ';animation-duration:' + dur + 's;animation-delay:-' + delay + 's"></span>';
+                bulbs += '<span class="xin-bulb" style="left:' + bx + 'px;top:' + y.toFixed(1) +
+                    'px;--c:' + c + '"></span>';
             }
             garland.innerHTML = '<svg class="xin-wire" viewBox="0 0 ' + w + ' ' + h +
                 '" width="' + w + '" height="' + h + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
                 '<path d="' + d + '" fill="none" stroke-width="1.1" stroke-linecap="round"/></svg>' + bulbs;
+            bulbEls = garland.querySelectorAll('.xin-bulb');
         }
         function buildGarland() {
             if (garland) return;
@@ -365,6 +422,8 @@
                 '<circle cx="98.5" cy="248" r="4" fill="#fff3c4"/>' +
                 '<circle cx="105.5" cy="248" r="4" fill="#fff3c4"/>' +
                 '</svg>';
+            lightEls = tree.querySelectorAll('.xin-lit');
+            starEl = tree.querySelector('.xin-star');
             document.body.appendChild(tree);
         }
         var FIELD_SVG =
@@ -392,6 +451,7 @@
             field.id = 'xin-auth-field';
             field.setAttribute('aria-hidden', 'true');
             field.innerHTML = FIELD_SVG;
+            sparkEls = field.querySelectorAll('.xin-spark');
             document.body.appendChild(field);
         }
         var RABBIT_SVG =
@@ -473,13 +533,19 @@
             var svg = p.firstElementChild;
             if (svg && dir < 0) svg.style.transform = 'scaleX(-1)';
             layer.appendChild(p);
-            window.setTimeout(function () {
-                if (p.parentNode) p.parentNode.removeChild(p);
-            }, 5800);
+            prints.push({ el: p, born: window.performance.now() / 1000 });
         }
         function startRabbit(runner, hop) {
             if (reduced || rabbitRaf) return;
             var svg = hop.querySelector('svg');
+            var earL = hop.querySelector('.xin-ear-l');
+            var earR = hop.querySelector('.xin-ear-r');
+            var headEl = hop.querySelector('.xin-head');
+            var legF = hop.querySelector('.xin-leg-front');
+            var legB = hop.querySelector('.xin-leg-back');
+            var tailEl = hop.querySelector('.xin-tail');
+            var scarfEl = hop.querySelector('.xin-scarf-tail');
+            var eyeEl = hop.querySelector('.xin-eye');
             var x = -90;
             var dir = 1;
             var hopDur = 0.58;
@@ -489,8 +555,13 @@
             var last = 0;
             function frame(now) {
                 if (!runner.isConnected) { rabbitRaf = 0; return; }
+                // the rabbit runs at ~30 fps: plenty for a hop, half the work
+                if (last && now - last < 30) {
+                    rabbitRaf = window.requestAnimationFrame(frame);
+                    return;
+                }
                 if (!last) last = now;
-                var dt = Math.min(0.05, (now - last) / 1000);
+                var dt = Math.min(0.06, (now - last) / 1000);
                 last = now;
                 var size = runner.offsetHeight || 60;
                 var hopAmp = size * 0.34;
@@ -518,6 +589,42 @@
                 runner.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(-air * hopAmp) + 'px)';
                 hop.style.transform = 'scale(' + (1 - 0.05 * air).toFixed(3) + ',' + (1 + 0.08 * air).toFixed(3) + ')';
                 if (svg) svg.style.transform = 'scaleX(' + (dir > 0 ? -1 : 1) + ')';
+                // ears/head/paws/tail/scarf twitch and the eye blinks: driven
+                // here at the same ~30 fps instead of separate CSS animations
+                var pt = now / 1000;
+                var o;
+                if (earL) {
+                    o = 0.5 + 0.5 * Math.sin(pt * 3.3);
+                    earL.style.transform = 'rotate(' + (-5 + 12 * o).toFixed(2) + 'deg)';
+                }
+                if (earR) {
+                    o = 0.5 + 0.5 * Math.sin(pt * 2.86 - 0.43);
+                    earR.style.transform = 'rotate(' + (-5 + 12 * o).toFixed(2) + 'deg)';
+                }
+                if (headEl) {
+                    o = 0.5 + 0.5 * Math.sin(pt * 4.36);
+                    headEl.style.transform = 'translateY(' + (-1.5 * o).toFixed(2) + 'px) rotate(' + (-1.5 + 3.5 * o).toFixed(2) + 'deg)';
+                }
+                if (legF) {
+                    o = 0.5 + 0.5 * Math.sin(pt * 8.3);
+                    legF.style.transform = 'translateY(' + (-3 * o).toFixed(2) + 'px) rotate(' + (-8 * o).toFixed(2) + 'deg)';
+                }
+                if (legB) {
+                    o = 0.5 + 0.5 * Math.sin(pt * 8.3 + 1.6);
+                    legB.style.transform = 'translateY(' + (-2 * o).toFixed(2) + 'px) rotate(' + (6 * o).toFixed(2) + 'deg)';
+                }
+                if (tailEl) {
+                    o = 0.5 + 0.5 * Math.sin(pt * 6.28);
+                    tailEl.style.transform = 'rotate(' + (-6 + 14 * o).toFixed(2) + 'deg)';
+                }
+                if (scarfEl) {
+                    o = 0.5 + 0.5 * Math.sin(pt * 5.24);
+                    scarfEl.style.transform = 'rotate(' + (-6 + 16 * o).toFixed(2) + 'deg)';
+                }
+                if (eyeEl) {
+                    var blinkPhase = pt % 3.6;
+                    eyeEl.style.transform = (blinkPhase > 3.32 && blinkPhase < 3.5) ? 'scaleY(.12)' : 'scaleY(1)';
+                }
                 rabbitRaf = window.requestAnimationFrame(frame);
             }
             rabbitRaf = window.requestAnimationFrame(frame);
@@ -565,10 +672,17 @@
                 buildAuthRabbit();
             }
             if (!reduced) startSnow();
+            startFx();
         }
         function removeDecoration() {
             stopSnow();
             stopRabbit();
+            stopFx();
+            prints = [];
+            bulbEls = [];
+            lightEls = [];
+            sparkEls = [];
+            starEl = null;
             if (garland && garland.parentNode) garland.parentNode.removeChild(garland);
             garland = null;
             if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
