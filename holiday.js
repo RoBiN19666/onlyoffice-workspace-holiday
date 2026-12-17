@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=20';
+            css.href = '/holiday/holiday.css?v=21';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -417,12 +417,12 @@
         var printLayer = null;
         var printFlip = 1;
         var PRINT_SVG =
-            '<svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-            '<ellipse cx="11" cy="14.3" rx="5.6" ry="4.4"/>' +
-            '<circle cx="5.4" cy="8.8" r="2.1"/>' +
-            '<circle cx="9.2" cy="6.2" r="2.1"/>' +
-            '<circle cx="13.2" cy="6.5" r="2.1"/>' +
-            '<circle cx="16.6" cy="9.4" r="1.9"/>' +
+            '<svg viewBox="0 0 32 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<ellipse cx="10" cy="8" rx="8" ry="4.6"/>' +
+            '<ellipse cx="22" cy="3.8" rx="2" ry="2.2"/>' +
+            '<ellipse cx="25.6" cy="6.4" rx="2.1" ry="2.2"/>' +
+            '<ellipse cx="25.6" cy="9.6" rx="2.1" ry="2.2"/>' +
+            '<ellipse cx="22" cy="12.2" rx="2" ry="2.2"/>' +
             '</svg>';
         function ensurePrintLayer() {
             if (printLayer && printLayer.isConnected) return printLayer;
@@ -432,21 +432,23 @@
             document.body.appendChild(printLayer);
             return printLayer;
         }
-        function dropPrint(cx, size, baseY) {
+        function dropPrint(cx, size, baseY, dir, alt) {
             if (!enabled || !isAuth || reduced) return;
             var layer = ensurePrintLayer();
-            var s = Math.max(14, Math.round(size * 0.3));
+            var w = Math.max(20, Math.round(size * 0.46));
+            var h = Math.round(w * 0.5);
             var p = document.createElement('div');
             p.className = 'xin-print';
-            p.style.width = s + 'px';
-            p.style.height = s + 'px';
-            p.style.left = Math.round(cx - s / 2) + 'px';
+            p.style.width = w + 'px';
+            p.style.height = h + 'px';
+            p.style.left = Math.round(cx - w / 2) + 'px';
             // bottom of the runner is at field*0.38; feet sit above that by
             // (1 - baseY) of the rabbit's height (baseY is measured from the top)
             p.style.bottom = 'calc(var(--xin-field-h) * .38 + ' + Math.round((1 - baseY) * size) + 'px)';
-            printFlip = -printFlip;
-            p.style.transform = 'rotate(' + (printFlip < 0 ? -8 : 8) + 'deg)';
+            p.style.transform = 'rotate(' + (alt ? -3 : 3) + 'deg)';
             p.innerHTML = PRINT_SVG;
+            var svg = p.firstElementChild;
+            if (svg) svg.style.transform = dir > 0 ? 'none' : 'scaleX(-1)';
             layer.appendChild(p);
             window.setTimeout(function () {
                 if (p.parentNode) p.parentNode.removeChild(p);
@@ -476,13 +478,13 @@
                 var landed = nt >= period;
                 t = landed ? nt - period : nt;
                 if (landed) {
-                    // both paws land at once: front at x=44, back at x=66 in the
-                    // SVG; mirrored when the rabbit runs to the right
+                    // a bounding rabbit leaves two elongated hind tracks side by
+                    // side, toes pointing in the direction of travel
                     var flip = dir > 0;
-                    var fx = (flip ? 100 - 44 : 44) / 100 * size;
-                    var bx = (flip ? 100 - 66 : 66) / 100 * size;
-                    dropPrint(x + fx, size, 0.825);
-                    dropPrint(x + bx, size, 0.848);
+                    var bx = x + (flip ? 100 - 66 : 66) / 100 * size;
+                    var backBase = 0.848;
+                    dropPrint(bx + dir * size * 0.04, size, backBase - 0.02, dir, 0);
+                    dropPrint(bx - dir * size * 0.09, size, backBase - 0.075, dir, 1);
                 }
                 var w = window.innerWidth || 1200;
                 if (dir > 0 && x > w - hopDist) dir = -1;
