@@ -78,7 +78,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=34';
+                css.href = '/holiday/holiday.css?v=35';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -188,10 +188,10 @@
                 flakes.push({
                     x: Math.random() * cw,
                     y: Math.random() * ch,
-                    r: (1 + Math.random() * 2.2) * 0.55,
+                    r: (light ? 1.15 : 1) * (1 + Math.random() * 2.2) * 0.55,
                     s: 0.3 + Math.random() * 0.8,
                     drift: (Math.random() - 0.5) * 0.2,
-                    alpha: 0.35 + Math.random() * 0.5,
+                    alpha: light ? 0.5 + Math.random() * 0.4 : 0.35 + Math.random() * 0.5,
                     phase: Math.random() * Math.PI * 2
                 });
             }
@@ -201,7 +201,7 @@
             var w = snowCanvas.width;
             var h = snowCanvas.height;
             snowCtx.clearRect(0, 0, w, h);
-            snowCtx.fillStyle = light ? 'rgba(122, 158, 205, 0.9)' : '#ffffff';
+            snowCtx.fillStyle = light ? 'rgba(84, 126, 182, 0.95)' : '#ffffff';
             for (var i = 0; i < flakes.length; i++) {
                 var f = flakes[i];
                 f.y += f.s;
@@ -607,7 +607,7 @@
                 runner.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(-air * hopAmp) + 'px)';
                 hop.style.transform = 'scale(' + (1 - 0.05 * air).toFixed(3) + ',' + (1 + 0.08 * air).toFixed(3) + ')';
                 if (svg) svg.style.transform = 'scaleX(' + (dir > 0 ? -1 : 1) + ')';
-                // ears/head/paws/tail/scarf twitch and the eye blinks: driven
+                // ears/head/paws/tail twitch and the eye blinks: driven
                 // here at the same ~30 fps instead of separate CSS animations
                 var pt = now / 1000;
                 var o;
