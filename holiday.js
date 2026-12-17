@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=21';
+            css.href = '/holiday/holiday.css?v=22';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -416,13 +416,20 @@
         var rabbitRaf = 0;
         var printLayer = null;
         var printFlip = 1;
-        var PRINT_SVG =
-            '<svg viewBox="0 0 32 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-            '<ellipse cx="10" cy="8" rx="8" ry="4.6"/>' +
-            '<ellipse cx="22" cy="3.8" rx="2" ry="2.2"/>' +
-            '<ellipse cx="25.6" cy="6.4" rx="2.1" ry="2.2"/>' +
-            '<ellipse cx="25.6" cy="9.6" rx="2.1" ry="2.2"/>' +
-            '<ellipse cx="22" cy="12.2" rx="2" ry="2.2"/>' +
+        var PRINT_HIND_SVG =
+            '<svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<ellipse cx="12" cy="10" rx="10" ry="6"/>' +
+            '<ellipse cx="24" cy="4.6" rx="2.6" ry="2.9"/>' +
+            '<ellipse cx="29.6" cy="7.2" rx="2.8" ry="3"/>' +
+            '<ellipse cx="29.6" cy="12.8" rx="2.8" ry="3"/>' +
+            '<ellipse cx="24" cy="15.4" rx="2.6" ry="2.9"/>' +
+            '</svg>';
+        var PRINT_FRONT_SVG =
+            '<svg viewBox="0 0 26 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<ellipse cx="8.5" cy="8" rx="6" ry="4.4"/>' +
+            '<ellipse cx="16.4" cy="3.8" rx="2" ry="2.3"/>' +
+            '<ellipse cx="20" cy="8" rx="2.2" ry="2.4"/>' +
+            '<ellipse cx="16.4" cy="12.2" rx="2" ry="2.3"/>' +
             '</svg>';
         function ensurePrintLayer() {
             if (printLayer && printLayer.isConnected) return printLayer;
@@ -432,11 +439,12 @@
             document.body.appendChild(printLayer);
             return printLayer;
         }
-        function dropPrint(cx, size, baseY, dir, alt) {
+        function dropPrint(cx, size, baseY, dir, alt, kind) {
             if (!enabled || !isAuth || reduced) return;
             var layer = ensurePrintLayer();
-            var w = Math.max(20, Math.round(size * 0.46));
-            var h = Math.round(w * 0.5);
+            var front = kind === 'front';
+            var w = Math.max(12, Math.round(size * (front ? 0.27 : 0.46)));
+            var h = Math.round(w * (front ? 16 / 26 : 0.5));
             var p = document.createElement('div');
             p.className = 'xin-print';
             p.style.width = w + 'px';
@@ -445,10 +453,10 @@
             // bottom of the runner is at field*0.38; feet sit above that by
             // (1 - baseY) of the rabbit's height (baseY is measured from the top)
             p.style.bottom = 'calc(var(--xin-field-h) * .38 + ' + Math.round((1 - baseY) * size) + 'px)';
-            p.style.transform = 'rotate(' + (alt ? -3 : 3) + 'deg)';
-            p.innerHTML = PRINT_SVG;
+            p.style.transform = 'rotate(' + (alt ? -2.5 : 2.5) + 'deg)';
+            p.innerHTML = front ? PRINT_FRONT_SVG : PRINT_HIND_SVG;
             var svg = p.firstElementChild;
-            if (svg) svg.style.transform = dir > 0 ? 'none' : 'scaleX(-1)';
+            if (svg && dir < 0) svg.style.transform = 'scaleX(-1)';
             layer.appendChild(p);
             window.setTimeout(function () {
                 if (p.parentNode) p.parentNode.removeChild(p);
@@ -478,13 +486,15 @@
                 var landed = nt >= period;
                 t = landed ? nt - period : nt;
                 if (landed) {
-                    // a bounding rabbit leaves two elongated hind tracks side by
-                    // side, toes pointing in the direction of travel
+                    // bounding rabbit: a pair of long hind tracks and a pair of
+                    // small front tracks, toes pointing in the direction of travel
                     var flip = dir > 0;
-                    var bx = x + (flip ? 100 - 66 : 66) / 100 * size;
-                    var backBase = 0.848;
-                    dropPrint(bx + dir * size * 0.04, size, backBase - 0.02, dir, 0);
-                    dropPrint(bx - dir * size * 0.09, size, backBase - 0.075, dir, 1);
+                    var frontX = x + (flip ? 100 - 44 : 44) / 100 * size;
+                    var hindX = x + (flip ? 100 - 66 : 66) / 100 * size;
+                    dropPrint(hindX + dir * size * 0.02, size, 0.846, dir, 0, 'hind');
+                    dropPrint(hindX - dir * size * 0.08, size, 0.79, dir, 1, 'hind');
+                    dropPrint(frontX + dir * size * 0.05, size, 0.815, dir, 0, 'front');
+                    dropPrint(frontX - dir * size * 0.02, size, 0.775, dir, 1, 'front');
                 }
                 var w = window.innerWidth || 1200;
                 if (dir > 0 && x > w - hopDist) dir = -1;
