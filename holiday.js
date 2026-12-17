@@ -16,10 +16,57 @@
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
-    var TITLE = 'С Наступающим Новым Годом!';
+    var TITLE_EVE = 'С Наступающим Новым Годом!';
+    var TITLE_NY = 'С Новым Годом!';
     var BODY = 'Пусть новый год принесёт удачу, здоровье и много поводов для радости.';
     var SIGN = 'Ваня В.';
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function read(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function write(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (e) { /* private mode */ }
+    }
+    function remove(key) {
+        try { window.localStorage.removeItem(key); } catch (e) { /* private mode */ }
+    }
+
+    // The decoration lives from 25 December (local time) to the end of 14 January.
+    // Override for a preview: ?xinny=eve, ?xinny=ny or ?xinny=off.
+    function seasonInfo() {
+        var forced = /[?&]xinny=([a-z0-9]+)/i.exec(window.location.search || '');
+        if (forced) {
+            var v = forced[1].toLowerCase();
+            if (v === '0' || v === 'off') return null;
+            return { id: 'preview', phase: v === 'ny' ? 'ny' : 'eve' };
+        }
+        var now = new Date();
+        var year = now.getFullYear();
+        var seasonYear;
+        if (now.getMonth() === 11 && now.getDate() >= 25) {
+            seasonYear = year + 1;
+        } else if (now.getMonth() === 0 && now.getDate() <= 14) {
+            seasonYear = year;
+        } else {
+            return null;
+        }
+        var start = new Date(seasonYear - 1, 11, 25, 0, 0, 0, 0);
+        var newYear = new Date(seasonYear, 0, 1, 0, 0, 0, 0);
+        var end = new Date(seasonYear, 0, 15, 0, 0, 0, 0);
+        if (now < start || now >= end) return null;
+        return { id: (seasonYear - 1) + '-' + seasonYear, phase: now >= newYear ? 'ny' : 'eve' };
+    }
+
+    var season = seasonInfo();
+    if (!season) {
+        // Outside the season: do nothing at all and leave no flags behind.
+        remove(OFF_KEY);
+        remove(GREET_KEY);
+        return;
+    }
+
+    var TITLE = season.phase === 'ny' ? TITLE_NY : TITLE_EVE;
 
     // The stylesheet is attached here, so nginx only has to inject this one
     // script (the main fix already uses the </head> injection point).
@@ -28,19 +75,14 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=2';
+            css.href = '/holiday/holiday.css?v=3';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
 
-    function read(key) {
-        try { return window.localStorage.getItem(key); } catch (e) { return null; }
-    }
-    function write(key, value) {
-        try { window.localStorage.setItem(key, value); } catch (e) { /* private mode */ }
-    }
-
-    var enabled = read(OFF_KEY) !== '1';
+    // "Off" is remembered per season: next year the decoration is on again.
+    function isOff() { return read(OFF_KEY) === season.id; }
+    var enabled = !isOff();
     function applyState() {
         if (document.documentElement) {
             document.documentElement.classList.toggle('xin-off', !enabled);
@@ -369,7 +411,11 @@
             btn.classList.toggle('xin-muted', !enabled);
             btn.addEventListener('click', function () {
                 enabled = !enabled;
-                write(OFF_KEY, enabled ? '0' : '1');
+                if (enabled) {
+                    remove(OFF_KEY);
+                } else {
+                    write(OFF_KEY, season.id);
+                }
                 applyState();
                 btn.classList.toggle('xin-muted', !enabled);
                 if (enabled) {
@@ -384,9 +430,30 @@
         // -------------------------------------------------------------- init
         buildToggle();
         ensureDecoration();
-        if (read(GREET_KEY) !== '1') {
-            write(GREET_KEY, '1');
+        // One greeting per phase per browser: "eve" before New Year, "ny" after.
+        var greetId = season.id + ':' + season.phase;
+        if (read(GREET_KEY) !== greetId) {
+            write(GREET_KEY, greetId);
             showGreeting();
         }
+
+        // Season over while a tab is still open: take everything down quietly.
+        window.setInterval(function () {
+            if (seasonInfo()) return;
+            remove(OFF_KEY);
+            remove(GREET_KEY);
+            stopSnow();
+            if (garland && garland.parentNode) garland.parentNode.removeChild(garland);
+            garland = null;
+            if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
+            tree = null;
+            var t = document.getElementById('xin-toggle');
+            if (t && t.parentNode) t.parentNode.removeChild(t);
+            var g = document.getElementById('xin-ny');
+            if (g && g.parentNode) g.parentNode.removeChild(g);
+            var c = document.getElementById('xin-css');
+            if (c && c.parentNode) c.parentNode.removeChild(c);
+            if (document.documentElement) document.documentElement.classList.remove('xin-off');
+        }, 5 * 60 * 1000);
     });
 })();
