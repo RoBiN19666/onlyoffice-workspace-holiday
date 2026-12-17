@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=24';
+            css.href = '/holiday/holiday.css?v=25';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -163,19 +163,23 @@
         // ------------------------------------------------------------- snow
         function sizeSnow() {
             if (!snowCanvas) return;
-            snowCanvas.width = window.innerWidth;
-            snowCanvas.height = window.innerHeight;
+            // half-resolution backing store: the browser upscales it, which is
+            // invisible for soft snowflakes but much cheaper for the GPU
+            snowCanvas.width = Math.max(1, Math.floor(window.innerWidth * 0.55));
+            snowCanvas.height = Math.max(1, Math.floor(window.innerHeight * 0.55));
         }
         function makeFlakes() {
-            var count = Math.max(12, Math.min(26, Math.floor(window.innerWidth / 46)));
+            var cw = snowCanvas ? snowCanvas.width : window.innerWidth;
+            var ch = snowCanvas ? snowCanvas.height : window.innerHeight;
+            var count = Math.max(10, Math.min(20, Math.floor(cw / 40)));
             flakes = [];
             for (var i = 0; i < count; i++) {
                 flakes.push({
-                    x: Math.random() * window.innerWidth,
-                    y: Math.random() * window.innerHeight,
-                    r: 1 + Math.random() * 2.2,
-                    s: 0.35 + Math.random() * 0.9,
-                    drift: (Math.random() - 0.5) * 0.25,
+                    x: Math.random() * cw,
+                    y: Math.random() * ch,
+                    r: (1 + Math.random() * 2.2) * 0.55,
+                    s: 0.3 + Math.random() * 0.8,
+                    drift: (Math.random() - 0.5) * 0.2,
                     alpha: 0.35 + Math.random() * 0.5,
                     phase: Math.random() * Math.PI * 2
                 });
@@ -185,8 +189,8 @@
         function tickSnow(time) {
             snowRaf = 0;
             if (!enabled || !snowCtx) return;
-            // ~30 fps is plenty for slow snow and cuts the CPU cost in half
-            if (snowLast && (time - snowLast) < 32) {
+            // ~20 fps is enough for slow snow and cuts the CPU/GPU cost
+            if (snowLast && (time - snowLast) < 46) {
                 snowRaf = window.requestAnimationFrame(tickSnow);
                 return;
             }
@@ -249,7 +253,7 @@
             }
             var colors = ['#ffd84a', '#ff5a5f', '#7fe0a8', '#7fb8ff', '#ffb347', '#ff8fd0'];
             var bulbs = '';
-            var step = 34;
+            var step = 38;
             var idx = 0;
             for (var bx = 12; bx < w; bx += step, idx++) {
                 var u = (bx % period) / period;
@@ -257,7 +261,7 @@
                 var c = colors[idx % colors.length];
                 var dur = (2.4 + ((bx * 7919) % 2100) / 1000).toFixed(2);
                 var delay = (((bx * 3571) % 3500) / 1000).toFixed(2);
-                bulbs += '<span class="xin-bulb" style="left:' + bx + 'px;top:' + y.toFixed(1) +
+                bulbs += '<span class="xin-bulb' + (idx % 3 === 0 ? ' xin-bulb-anim' : '') + '" style="left:' + bx + 'px;top:' + y.toFixed(1) +
                     'px;--c:' + c + ';animation-duration:' + dur + 's;animation-delay:-' + delay + 's"></span>';
             }
             garland.innerHTML = '<svg class="xin-wire" viewBox="0 0 ' + w + ' ' + h +
