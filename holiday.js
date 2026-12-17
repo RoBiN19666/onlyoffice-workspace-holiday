@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=9';
+            css.href = '/holiday/holiday.css?v=10';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -121,7 +121,7 @@
             snowCanvas.height = window.innerHeight;
         }
         function makeFlakes() {
-            var count = Math.max(18, Math.min(60, Math.floor(window.innerWidth / 26)));
+            var count = Math.max(14, Math.min(38, Math.floor(window.innerWidth / 36)));
             flakes = [];
             for (var i = 0; i < count; i++) {
                 flakes.push({
@@ -135,9 +135,16 @@
                 });
             }
         }
+        var snowLast = 0;
         function tickSnow(time) {
             snowRaf = 0;
             if (!enabled || !snowCtx) return;
+            // ~30 fps is plenty for slow snow and cuts the CPU cost in half
+            if (snowLast && (time - snowLast) < 32) {
+                snowRaf = window.requestAnimationFrame(tickSnow);
+                return;
+            }
+            snowLast = time;
             var w = snowCanvas.width;
             var h = snowCanvas.height;
             snowCtx.clearRect(0, 0, w, h);
@@ -237,28 +244,98 @@
                 '</svg>';
             document.body.appendChild(tree);
         }
+        var FIELD_SVG =
+            '<svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<path d="M0 78 C 170 40 350 94 600 60 C 820 30 1030 86 1250 60 C 1345 49 1405 56 1440 62 L1440 160 L0 160 Z" fill="#e6f0fd"/>' +
+            '<path d="M0 100 C 220 66 430 116 700 90 C 900 70 1150 106 1440 86 L1440 160 L0 160 Z" fill="#f3f9ff"/>' +
+            '<path d="M0 124 C 250 102 500 138 800 114 C 1000 97 1250 126 1440 112 L1440 160 L0 160 Z" fill="#ffffff"/>' +
+            '<path d="M0 78 C 170 40 350 94 600 60 C 820 30 1030 86 1250 60 C 1345 49 1405 56 1440 62" fill="none" stroke="rgba(145,180,222,.45)" stroke-width="2"/>' +
+            '<path d="M0 100 C 220 66 430 116 700 90 C 900 70 1150 106 1440 86" fill="none" stroke="rgba(145,180,222,.30)" stroke-width="2"/>' +
+            '<g>' +
+            '<circle class="xin-spark" cx="120" cy="128" r="2.2" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="260" cy="118" r="1.6" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="430" cy="132" r="2" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="610" cy="122" r="1.7" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="780" cy="136" r="2.3" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="950" cy="124" r="1.6" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="1120" cy="134" r="2" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="1290" cy="126" r="1.8" fill="#cfe2fb"/>' +
+            '<circle class="xin-spark" cx="1390" cy="138" r="2.2" fill="#cfe2fb"/>' +
+            '</g>' +
+            '<g fill="#dfeaf7">' +
+            '<ellipse cx="330" cy="150" rx="60" ry="8"/>' +
+            '<ellipse cx="980" cy="148" rx="80" ry="9"/>' +
+            '<ellipse cx="1340" cy="150" rx="55" ry="7"/>' +
+            '</g>' +
+            '</svg>';
         function buildAuthField() {
             if (document.getElementById('xin-auth-field')) return;
             var field = document.createElement('div');
             field.id = 'xin-auth-field';
             field.setAttribute('aria-hidden', 'true');
+            field.innerHTML = FIELD_SVG;
             document.body.appendChild(field);
         }
         var RABBIT_SVG =
-            '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-            '<ellipse cx="24" cy="14" rx="4.5" ry="12" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
-            '<ellipse cx="36" cy="13" rx="4.5" ry="12" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
-            '<ellipse cx="24" cy="15" rx="2" ry="8" fill="#ffd9e3"/>' +
-            '<ellipse cx="36" cy="14" rx="2" ry="8" fill="#ffd9e3"/>' +
-            '<circle cx="52" cy="44" r="5" fill="#ffffff"/>' +
-            '<ellipse cx="34" cy="42" rx="17" ry="13" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
-            '<circle cx="20" cy="32" r="12" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
-            '<circle cx="15" cy="30" r="1.6" fill="#2b2b2b"/>' +
-            '<circle cx="13.4" cy="34" r="1.5" fill="#ff8fa3"/>' +
-            '<path d="M11 41 q9 6 20 2 l-1 5 q-10 3 -20 -2 z" fill="#d94336"/>' +
-            '<ellipse cx="26" cy="55" rx="6" ry="2.6" fill="#f0f0f0" stroke="#c9d3e0" stroke-width="1"/>' +
-            '<ellipse cx="43" cy="55" rx="6" ry="2.6" fill="#f0f0f0" stroke="#c9d3e0" stroke-width="1"/>' +
+            '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<circle cx="84" cy="62" r="8" fill="#ffffff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<ellipse cx="26" cy="16" rx="6" ry="17" transform="rotate(-8 26 16)" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<ellipse cx="42" cy="14" rx="6" ry="17" transform="rotate(8 42 14)" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<ellipse cx="26" cy="17" rx="2.8" ry="11" transform="rotate(-8 26 17)" fill="#ffd6e2"/>' +
+            '<ellipse cx="42" cy="15" rx="2.8" ry="11" transform="rotate(8 42 15)" fill="#ffd6e2"/>' +
+            '<ellipse cx="58" cy="60" rx="24" ry="19" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<ellipse cx="56" cy="65" rx="13" ry="11" fill="#ffffff" opacity=".9"/>' +
+            '<circle cx="30" cy="44" r="17" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<circle cx="22" cy="41" r="2.3" fill="#2b2b2b"/>' +
+            '<circle cx="21.4" cy="40.2" r="0.7" fill="#ffffff"/>' +
+            '<ellipse cx="15" cy="47" rx="2.4" ry="2" fill="#ff8fa3"/>' +
+            '<path d="M15 49 q-3 4 -6 2 M15 49 q2 4 5 2" fill="none" stroke="#b98a99" stroke-width="1" stroke-linecap="round"/>' +
+            '<circle cx="23" cy="51" r="3" fill="#ffd6e2" opacity=".8"/>' +
+            '<path d="M40 57 q12 7 24 2 l1 7 q-13 6 -26 -2 z" fill="#d94336"/>' +
+            '<path d="M64 66 l5 12 l-6 2 l-4 -11 z" fill="#c23a2e"/>' +
+            '<ellipse cx="44" cy="78" rx="9" ry="4.5" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
+            '<ellipse cx="66" cy="80" rx="11" ry="4.8" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
             '</svg>';
+        var rabbitRaf = 0;
+        function startRabbit(runner, hop) {
+            if (reduced || rabbitRaf) return;
+            var svg = hop.querySelector('svg');
+            var x = -90;
+            var dir = 1;
+            var hopDur = 0.58;
+            var pauseDur = 0.14;
+            var period = hopDur + pauseDur;
+            var t = 0;
+            var last = 0;
+            function frame(now) {
+                if (!runner.isConnected) { rabbitRaf = 0; return; }
+                if (!last) last = now;
+                var dt = Math.min(0.05, (now - last) / 1000);
+                last = now;
+                var size = runner.offsetHeight || 60;
+                var hopAmp = size * 0.34;
+                var hopDist = size * 0.85;
+                var phase = Math.min(1, t / hopDur);
+                if (phase < 1) x += dir * hopDist * (dt / hopDur);
+                t += dt;
+                if (t >= period) t -= period;
+                var w = window.innerWidth || 1200;
+                if (dir > 0 && x > w - hopDist) dir = -1;
+                else if (dir < 0 && x < hopDist) dir = 1;
+                var air = Math.sin(Math.PI * phase);
+                runner.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(-air * hopAmp) + 'px)';
+                hop.style.transform = 'scale(' + (1 - 0.05 * air).toFixed(3) + ',' + (1 + 0.08 * air).toFixed(3) + ')';
+                if (svg) svg.style.transform = 'scaleX(' + (dir > 0 ? -1 : 1) + ')';
+                rabbitRaf = window.requestAnimationFrame(frame);
+            }
+            rabbitRaf = window.requestAnimationFrame(frame);
+        }
+        function stopRabbit() {
+            if (rabbitRaf) {
+                window.cancelAnimationFrame(rabbitRaf);
+                rabbitRaf = 0;
+            }
+        }
         function buildAuthRabbit() {
             if (document.getElementById('xin-auth-rabbit')) return;
             var runner = document.createElement('div');
@@ -269,6 +346,7 @@
             hop.innerHTML = RABBIT_SVG;
             runner.appendChild(hop);
             document.body.appendChild(runner);
+            startRabbit(runner, hop);
         }
         function buildAuthWish() {
             if (authWish) return;
@@ -298,6 +376,7 @@
         }
         function removeDecoration() {
             stopSnow();
+            stopRabbit();
             if (garland && garland.parentNode) garland.parentNode.removeChild(garland);
             garland = null;
             if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
