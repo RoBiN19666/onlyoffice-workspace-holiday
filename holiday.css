@@ -266,26 +266,83 @@
   50% { opacity: 1; }
 }
 
-/* --- login page: a second tree on the right and a wish line at the bottom --- */
-#xin-tree-mirror {
-  position: fixed;
-  left: auto;
-  right: 2vw;
-  bottom: 0;
-  width: clamp(150px, 15vw, 260px);
-  pointer-events: none;
-  z-index: 2147480800;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35));
-  user-select: none;
-}
+/* --- login page: a bigger tree on the left, city line, field and rabbit below --- */
 html.xin-auth #xin-tree {
   left: 2vw;
   width: clamp(150px, 15vw, 260px);
 }
+
+/* snow field at the bottom of the login page */
+:root { --xin-field-h: clamp(70px, 9vh, 110px); }
+#xin-auth-field {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--xin-field-h);
+  z-index: 2147480650;
+  pointer-events: none;
+  background: linear-gradient(180deg, #f2f8ff 0%, #ffffff 55%, #e6eef9 100%);
+  border-radius: 50% 50% 0 0 / 22px 22px 0 0;
+  box-shadow: 0 -6px 22px rgba(150, 180, 220, .18) inset;
+}
+#xin-auth-field::before,
+#xin-auth-field::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at bottom, #ffffff 0%, rgba(255, 255, 255, 0) 72%);
+}
+#xin-auth-field::before {
+  top: 8px;
+  left: 6%;
+  width: 42%;
+  height: 58%;
+  opacity: .85;
+}
+#xin-auth-field::after {
+  top: 2px;
+  right: 8%;
+  width: 36%;
+  height: 50%;
+  opacity: .7;
+}
+
+/* the rabbit hopping across the field */
+#xin-auth-rabbit {
+  position: fixed;
+  left: 0;
+  bottom: calc(var(--xin-field-h) * .42);
+  width: clamp(46px, 4.5vw, 68px);
+  height: clamp(46px, 4.5vw, 68px);
+  z-index: 2147480680;
+  pointer-events: none;
+  animation: xin-rabbit-run 12s linear infinite;
+}
+.xin-rabbit-hop {
+  width: 100%;
+  height: 100%;
+  animation: xin-rabbit-hop .62s ease-in-out infinite alternate;
+}
+.xin-rabbit-hop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+}
+@keyframes xin-rabbit-run {
+  from { transform: translateX(-70px); }
+  to   { transform: translateX(calc(100vw + 70px)); }
+}
+@keyframes xin-rabbit-hop {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-16px); }
+}
+
 #xin-auth-wish {
   position: fixed;
   left: 50%;
-  bottom: 28px;
+  bottom: calc(var(--xin-field-h) + 18px);
   transform: translateX(-50%);
   z-index: 2147480700;
   pointer-events: none;
@@ -316,11 +373,14 @@ html.xin-auth #xin-tree {
   #xin-garland::before { animation: none; }
   #xin-ny .xin-env-wrap { display: none; }
   #xin-ny .xin-card { animation: none; opacity: 1; transform: none; }
+  #xin-auth-rabbit { animation: none; left: 12%; }
+  .xin-rabbit-hop { animation: none; }
 }
 
 /* --- disabled state --- */
 html.xin-off #xin-snow,
 html.xin-off #xin-garland,
 html.xin-off .xin-tree,
-html.xin-off #xin-tree-mirror,
-html.xin-off #xin-auth-wish { display: none; }
+html.xin-off #xin-auth-wish,
+html.xin-off #xin-auth-field,
+html.xin-off #xin-auth-rabbit { display: none; }

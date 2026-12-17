@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=8';
+            css.href = '/holiday/holiday.css?v=9';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -104,7 +104,6 @@
         applyState();
         var garland = null;
         var tree = null;
-        var treeMirror = null;
         var authWish = null;
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
@@ -238,14 +237,38 @@
                 '</svg>';
             document.body.appendChild(tree);
         }
-        function buildTreeMirror() {
-            if (treeMirror || !tree) return;
-            treeMirror = document.createElement('div');
-            treeMirror.id = 'xin-tree-mirror';
-            treeMirror.className = 'xin-tree';
-            treeMirror.setAttribute('aria-hidden', 'true');
-            treeMirror.innerHTML = tree.innerHTML;
-            document.body.appendChild(treeMirror);
+        function buildAuthField() {
+            if (document.getElementById('xin-auth-field')) return;
+            var field = document.createElement('div');
+            field.id = 'xin-auth-field';
+            field.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(field);
+        }
+        var RABBIT_SVG =
+            '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<ellipse cx="24" cy="14" rx="4.5" ry="12" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
+            '<ellipse cx="36" cy="13" rx="4.5" ry="12" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
+            '<ellipse cx="24" cy="15" rx="2" ry="8" fill="#ffd9e3"/>' +
+            '<ellipse cx="36" cy="14" rx="2" ry="8" fill="#ffd9e3"/>' +
+            '<circle cx="52" cy="44" r="5" fill="#ffffff"/>' +
+            '<ellipse cx="34" cy="42" rx="17" ry="13" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
+            '<circle cx="20" cy="32" r="12" fill="#fbfbfb" stroke="#c9d3e0" stroke-width="1"/>' +
+            '<circle cx="15" cy="30" r="1.6" fill="#2b2b2b"/>' +
+            '<circle cx="13.4" cy="34" r="1.5" fill="#ff8fa3"/>' +
+            '<path d="M11 41 q9 6 20 2 l-1 5 q-10 3 -20 -2 z" fill="#d94336"/>' +
+            '<ellipse cx="26" cy="55" rx="6" ry="2.6" fill="#f0f0f0" stroke="#c9d3e0" stroke-width="1"/>' +
+            '<ellipse cx="43" cy="55" rx="6" ry="2.6" fill="#f0f0f0" stroke="#c9d3e0" stroke-width="1"/>' +
+            '</svg>';
+        function buildAuthRabbit() {
+            if (document.getElementById('xin-auth-rabbit')) return;
+            var runner = document.createElement('div');
+            runner.id = 'xin-auth-rabbit';
+            runner.setAttribute('aria-hidden', 'true');
+            var hop = document.createElement('div');
+            hop.className = 'xin-rabbit-hop';
+            hop.innerHTML = RABBIT_SVG;
+            runner.appendChild(hop);
+            document.body.appendChild(runner);
         }
         function buildAuthWish() {
             if (authWish) return;
@@ -267,8 +290,9 @@
             buildGarland();
             buildTree();
             if (isAuth) {
-                buildTreeMirror();
                 buildAuthWish();
+                buildAuthField();
+                buildAuthRabbit();
             }
             if (!reduced) startSnow();
         }
@@ -278,10 +302,13 @@
             garland = null;
             if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
             tree = null;
-            if (treeMirror && treeMirror.parentNode) treeMirror.parentNode.removeChild(treeMirror);
-            treeMirror = null;
             if (authWish && authWish.parentNode) authWish.parentNode.removeChild(authWish);
             authWish = null;
+            var extra = ['xin-auth-field', 'xin-auth-rabbit'];
+            for (var i = 0; i < extra.length; i++) {
+                var el = document.getElementById(extra[i]);
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+            }
         }
 
         // -------------------------------------------------------- fireworks
