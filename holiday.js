@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=15';
+            css.href = '/holiday/holiday.css?v=16';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -105,6 +105,7 @@
         var garland = null;
         var tree = null;
         var authWish = null;
+        var isEditor = /(?:^|\/)(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|presentationeditor/i.test(window.location.pathname || '');
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
             document.documentElement.classList.add('xin-auth');
@@ -453,7 +454,7 @@
         function ensureDecoration() {
             if (!enabled) return;
             buildGarland();
-            buildTree();
+            if (!isEditor) buildTree();
             if (isAuth) {
                 buildAuthWish();
                 buildAuthField();
@@ -668,6 +669,9 @@
 
         function buildToggle() {
             if (document.getElementById('xin-top-toggle') || document.getElementById('xin-toggle')) return;
+            // In the document editor pages there is no portal top bar and the
+            // floating button would sit on top of the editor UI: skip it there.
+            if (isEditor) return;
             // Prefer the portal's own top bar. Pages may contain several
             // .studio-top-panel nodes (stubs for other layouts), so pick the one
             // that is actually rendered and insert next to its native items.
@@ -736,7 +740,7 @@
         ensureDecoration();
         // One greeting per phase per browser: "eve" before New Year, "ny" after.
         var greetId = season.id + ':' + season.phase;
-        if (read(GREET_KEY) !== greetId) {
+        if (!isEditor && read(GREET_KEY) !== greetId) {
             write(GREET_KEY, greetId);
             showGreeting();
         }
