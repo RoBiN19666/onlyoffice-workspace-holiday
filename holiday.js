@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=12';
+            css.href = '/holiday/holiday.css?v=13';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -336,6 +336,40 @@
             '<ellipse class="xin-leg xin-leg-back" cx="66" cy="80" rx="11" ry="4.8" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
             '</svg>';
         var rabbitRaf = 0;
+        var printLayer = null;
+        var printFlip = 1;
+        var PRINT_SVG =
+            '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<ellipse cx="8" cy="10.2" rx="4" ry="3.2"/>' +
+            '<circle cx="4.2" cy="5.8" r="1.5"/>' +
+            '<circle cx="6.9" cy="4.2" r="1.5"/>' +
+            '<circle cx="9.8" cy="4.4" r="1.5"/>' +
+            '<circle cx="12.3" cy="6.4" r="1.4"/>' +
+            '</svg>';
+        function ensurePrintLayer() {
+            if (printLayer && printLayer.isConnected) return printLayer;
+            printLayer = document.createElement('div');
+            printLayer.id = 'xin-auth-prints';
+            printLayer.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(printLayer);
+            return printLayer;
+        }
+        function dropPrint(x) {
+            if (!enabled || !isAuth || reduced) return;
+            var layer = ensurePrintLayer();
+            var p = document.createElement('div');
+            p.className = 'xin-print';
+            p.style.left = Math.round(x) + 'px';
+            p.style.bottom = 'calc(var(--xin-field-h) * 0.35)';
+            printFlip = -printFlip;
+            p.style.marginBottom = (printFlip < 0 ? 3 : 0) + 'px';
+            p.style.transform = 'rotate(' + (printFlip < 0 ? -10 : 9) + 'deg)';
+            p.innerHTML = PRINT_SVG;
+            layer.appendChild(p);
+            window.setTimeout(function () {
+                if (p.parentNode) p.parentNode.removeChild(p);
+            }, 5200);
+        }
         function startRabbit(runner, hop) {
             if (reduced || rabbitRaf) return;
             var svg = hop.querySelector('svg');
@@ -356,8 +390,10 @@
                 var hopDist = size * 0.85;
                 var phase = Math.min(1, t / hopDur);
                 if (phase < 1) x += dir * hopDist * (dt / hopDur);
-                t += dt;
-                if (t >= period) t -= period;
+                var nt = t + dt;
+                var landed = nt >= period;
+                t = landed ? nt - period : nt;
+                if (landed) dropPrint(x + size * 0.45);
                 var w = window.innerWidth || 1200;
                 if (dir > 0 && x > w - hopDist) dir = -1;
                 else if (dir < 0 && x < hopDist) dir = 1;
@@ -422,7 +458,7 @@
             tree = null;
             if (authWish && authWish.parentNode) authWish.parentNode.removeChild(authWish);
             authWish = null;
-            var extra = ['xin-auth-field', 'xin-auth-rabbit'];
+            var extra = ['xin-auth-field', 'xin-auth-rabbit', 'xin-auth-prints'];
             for (var i = 0; i < extra.length; i++) {
                 var el = document.getElementById(extra[i]);
                 if (el && el.parentNode) el.parentNode.removeChild(el);

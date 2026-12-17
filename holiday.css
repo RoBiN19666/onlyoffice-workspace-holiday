@@ -393,6 +393,32 @@ html.xin-auth #xin-tree {
   95% { transform: scaleY(.12); }
 }
 
+#xin-auth-prints {
+  position: fixed;
+  inset: 0;
+  z-index: 2147480670;
+  pointer-events: none;
+}
+.xin-print {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  margin-left: -7px;
+  opacity: .85;
+  animation: xin-print-fade 5s ease-out forwards;
+}
+.xin-print svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: rgba(120, 155, 200, .6);
+}
+@keyframes xin-print-fade {
+  0% { opacity: .85; }
+  60% { opacity: .55; }
+  100% { opacity: 0; }
+}
+
 #xin-auth-wish {
   position: fixed;
   left: 50%;
@@ -444,4 +470,5 @@ html.xin-off #xin-garland,
 html.xin-off .xin-tree,
 html.xin-off #xin-auth-wish,
 html.xin-off #xin-auth-field,
-html.xin-off #xin-auth-rabbit { display: none; }
+html.xin-off #xin-auth-rabbit,
+html.xin-off #xin-auth-prints { display: none; }
