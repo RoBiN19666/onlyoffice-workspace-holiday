@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=22';
+            css.href = '/holiday/holiday.css?v=23';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -410,8 +410,16 @@
             '</g>' +
             '<path d="M40 57 q12 7 24 2 l1 7 q-13 6 -26 -2 z" fill="#d94336"/>' +
             '<path class="xin-scarf-tail" d="M64 66 l5 12 l-6 2 l-4 -11 z" fill="#c23a2e"/>' +
-            '<ellipse class="xin-leg xin-leg-front" cx="44" cy="78" rx="9" ry="4.5" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
-            '<ellipse class="xin-leg xin-leg-back" cx="66" cy="80" rx="11" ry="4.8" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
+            '<g class="xin-leg xin-leg-back">' +
+            '<ellipse cx="61" cy="70" rx="12" ry="11" fill="#f6f9fe" stroke="#c9d3e0" stroke-width="1.3"/>' +
+            '<ellipse cx="64" cy="83" rx="15" ry="5.2" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.4"/>' +
+            '<path d="M53 82 l3 1 M53 84.6 l3 .4" fill="none" stroke="#c9d3e0" stroke-width="1" stroke-linecap="round"/>' +
+            '</g>' +
+            '<g class="xin-leg xin-leg-front">' +
+            '<ellipse cx="41" cy="72" rx="5.5" ry="7" fill="#f6f9fe" stroke="#c9d3e0" stroke-width="1.3"/>' +
+            '<ellipse cx="40" cy="80" rx="8.5" ry="4.2" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.4"/>' +
+            '<path d="M34 79.4 l2.6 .8 M34 81.4 l2.6 .4" fill="none" stroke="#c9d3e0" stroke-width="1" stroke-linecap="round"/>' +
+            '</g>' +
             '</svg>';
         var rabbitRaf = 0;
         var printLayer = null;
@@ -491,10 +499,10 @@
                     var flip = dir > 0;
                     var frontX = x + (flip ? 100 - 44 : 44) / 100 * size;
                     var hindX = x + (flip ? 100 - 66 : 66) / 100 * size;
-                    dropPrint(hindX + dir * size * 0.02, size, 0.846, dir, 0, 'hind');
-                    dropPrint(hindX - dir * size * 0.08, size, 0.79, dir, 1, 'hind');
-                    dropPrint(frontX + dir * size * 0.05, size, 0.815, dir, 0, 'front');
-                    dropPrint(frontX - dir * size * 0.02, size, 0.775, dir, 1, 'front');
+                    dropPrint(hindX + dir * size * 0.02, size, 0.882, dir, 0, 'hind');
+                    dropPrint(hindX - dir * size * 0.08, size, 0.827, dir, 1, 'hind');
+                    dropPrint(frontX + dir * size * 0.05, size, 0.842, dir, 0, 'front');
+                    dropPrint(frontX - dir * size * 0.02, size, 0.797, dir, 1, 'front');
                 }
                 var w = window.innerWidth || 1200;
                 if (dir > 0 && x > w - hopDist) dir = -1;
