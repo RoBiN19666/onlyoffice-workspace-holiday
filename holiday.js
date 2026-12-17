@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=16';
+            css.href = '/holiday/holiday.css?v=17';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -109,6 +109,41 @@
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
             document.documentElement.classList.add('xin-auth');
+        }
+
+        // Light/dark theme: sample the page background. Snow and the tree need
+        // different accents on a white background.
+        function detectLightTheme() {
+            function luminance(color) {
+                var m = /rgba?\(([^)]+)\)/.exec(color || '');
+                if (!m) return null;
+                var p = m[1].split(',').map(function (v) { return parseFloat(v); });
+                if (p.length > 3 && p[3] < 0.1) return null;
+                return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+            }
+            try {
+                var candidates = [document.body, document.documentElement,
+                    document.querySelector('#studioPageContent'),
+                    document.querySelector('.studio-container')];
+                for (var i = 0; i < candidates.length; i++) {
+                    if (!candidates[i]) continue;
+                    var l = luminance(getComputedStyle(candidates[i]).backgroundColor);
+                    if (l !== null) return l > 0.5;
+                }
+                var sample = document.elementFromPoint(
+                    Math.floor(window.innerWidth / 2),
+                    Math.max(40, Math.min(window.innerHeight - 20, 200)));
+                while (sample) {
+                    var v = luminance(getComputedStyle(sample).backgroundColor);
+                    if (v !== null) return v > 0.5;
+                    sample = sample.parentElement;
+                }
+            } catch (e) { /* fall through */ }
+            return false;
+        }
+        var light = detectLightTheme();
+        if (light && document.documentElement) {
+            document.documentElement.classList.add('xin-light');
         }
         var snowCanvas = null;
         var snowCtx = null;
@@ -149,7 +184,7 @@
             var w = snowCanvas.width;
             var h = snowCanvas.height;
             snowCtx.clearRect(0, 0, w, h);
-            snowCtx.fillStyle = '#ffffff';
+            snowCtx.fillStyle = light ? 'rgba(122, 158, 205, 0.9)' : '#ffffff';
             for (var i = 0; i < flakes.length; i++) {
                 var f = flakes[i];
                 f.y += f.s;
@@ -218,9 +253,9 @@
                 '<polygon points="100,36 62,104 84,109 100,102" fill="#1b8f55" opacity=".45"/>' +
                 '<polygon points="100,72 46,166 74,172 100,174" fill="#1b8f55" opacity=".4"/>' +
                 '<polygon points="100,120 26,230 58,238 92,240" fill="#1b8f55" opacity=".35"/>' +
-                '<path d="M100 36 L88 54 L100 58 L112 54 Z" fill="#e8f3ff" opacity=".9"/>' +
-                '<path d="M100 72 L84 92 L100 98 L116 92 Z" fill="#e8f3ff" opacity=".8"/>' +
-                '<path d="M100 120 L80 144 L100 152 L120 144 Z" fill="#e8f3ff" opacity=".75"/>' +
+                '<path class="xin-snowcap" d="M100 36 L88 54 L100 58 L112 54 Z" fill="#e8f3ff" opacity=".9"/>' +
+                '<path class="xin-snowcap" d="M100 72 L84 92 L100 98 L116 92 Z" fill="#e8f3ff" opacity=".8"/>' +
+                '<path class="xin-snowcap" d="M100 120 L80 144 L100 152 L120 144 Z" fill="#e8f3ff" opacity=".75"/>' +
                 '<g fill="none" stroke="rgba(255,216,74,.6)" stroke-width="1.4">' +
                 '<path d="M74 96 Q100 112 126 96"/>' +
                 '<path d="M58 158 Q100 180 142 158"/>' +
