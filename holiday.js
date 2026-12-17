@@ -72,15 +72,18 @@
 
     // The stylesheet is attached here, so nginx only has to inject this one
     // script (the main fix already uses the </head> injection point).
-    try {
-        if (!document.getElementById('xin-css')) {
-            var css = document.createElement('link');
-            css.id = 'xin-css';
-            css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=25';
-            (document.head || document.documentElement).appendChild(css);
-        }
-    } catch (e) { /* styling is best-effort */ }
+    function ensureCss() {
+        try {
+            if (!document.getElementById('xin-css')) {
+                var css = document.createElement('link');
+                css.id = 'xin-css';
+                css.rel = 'stylesheet';
+                css.href = '/holiday/holiday.css?v=26';
+                (document.head || document.documentElement).appendChild(css);
+            }
+        } catch (e) { /* styling is best-effort */ }
+    }
+    ensureCss();
 
     // "Off" is remembered per season: next year the decoration is on again.
     function isOff() { return read(OFF_KEY) === season.id; }
@@ -837,21 +840,34 @@
         }
 
         // -------------------------------------------------------------- init
-        buildToggle();
-        ensureDecoration();
-        // One greeting per phase per browser: "eve" before New Year, "ny" after.
-        var greetId = season.id + ':' + season.phase;
-        if (!isEditor && read(GREET_KEY) !== greetId) {
-            write(GREET_KEY, greetId);
-            showGreeting();
+        function startSeason() {
+            var s = seasonInfo();
+            if (!s) return false;
+            season = s;
+            TITLE = season.phase === 'ny' ? TITLE_NY : TITLE_EVE;
+            enabled = !isOff();
+            if (isAuth && document.documentElement) {
+                document.documentElement.classList.add('xin-auth');
+            }
+            applyState();
+            ensureCss();
+            buildToggle();
+            ensureDecoration();
+            // One greeting per phase per browser: "eve" before New Year, "ny" after.
+            var gid = season.id + ':' + season.phase;
+            if (!isEditor && read(GREET_KEY) !== gid) {
+                write(GREET_KEY, gid);
+                showGreeting();
+            }
+            return true;
         }
-
-        // Season over while a tab is still open: take everything down quietly.
-        window.setInterval(function () {
-            if (seasonInfo()) return;
+        function stopSeason() {
             remove(OFF_KEY);
             remove(GREET_KEY);
             removeDecoration();
+            if (snowCanvas && snowCanvas.parentNode) snowCanvas.parentNode.removeChild(snowCanvas);
+            snowCanvas = null;
+            snowCtx = null;
             var ids = ['xin-toggle', 'xin-top-toggle', 'xin-ny', 'xin-css'];
             for (var i = 0; i < ids.length; i++) {
                 var el = document.getElementById(ids[i]);
@@ -861,6 +877,18 @@
                 document.documentElement.classList.remove('xin-off');
                 document.documentElement.classList.remove('xin-auth');
             }
-        }, 5 * 60 * 1000);
+        }
+        var seasonOn = true;
+        startSeason();
+
+        // The season can start or end while a tab stays open (or the system
+        // clock is changed): rebuild everything in place, no page reload needed.
+        window.setInterval(function () {
+            var active = !!seasonInfo();
+            if (active === seasonOn) return;
+            seasonOn = active;
+            if (active) startSeason();
+            else stopSeason();
+        }, 10000);
     });
 })();
