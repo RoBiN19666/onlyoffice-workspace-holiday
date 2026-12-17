@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=18';
+            css.href = '/holiday/holiday.css?v=19';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -236,11 +236,42 @@
             }
         }
 
+        function renderGarland() {
+            if (!garland) return;
+            var w = Math.max(320, window.innerWidth || 1200);
+            var h = 26;
+            var sag = 10;
+            var period = 240;
+            var d = 'M0 3';
+            for (var x0 = 0; x0 < w + period; x0 += period) {
+                d += ' Q' + (x0 + period / 2) + ' ' + (3 + 2 * sag) + ' ' + (x0 + period) + ' 3';
+            }
+            var colors = ['#ffd84a', '#ff5a5f', '#7fe0a8', '#7fb8ff', '#ffb347', '#ff8fd0'];
+            var bulbs = '';
+            var step = 30;
+            var idx = 0;
+            for (var bx = 14; bx < w; bx += step, idx++) {
+                var u = (bx % period) / period;
+                var y = 3 + 4 * u * (1 - u) * sag;
+                var c = colors[idx % colors.length];
+                var dur = (2.4 + ((bx * 7919) % 2100) / 1000).toFixed(2);
+                var delay = (((bx * 3571) % 3500) / 1000).toFixed(2);
+                bulbs += '<span class="xin-bulb" style="left:' + bx + 'px;top:' + y.toFixed(1) +
+                    'px;--c:' + c + ';animation-duration:' + dur + 's;animation-delay:-' + delay + 's"></span>';
+            }
+            garland.innerHTML = '<svg class="xin-wire" viewBox="0 0 ' + w + ' ' + h +
+                '" width="' + w + '" height="' + h + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                '<path d="' + d + '" fill="none" stroke-width="1.4" stroke-linecap="round"/></svg>' + bulbs;
+        }
         function buildGarland() {
             if (garland) return;
             garland = document.createElement('div');
             garland.id = 'xin-garland';
             document.body.appendChild(garland);
+            renderGarland();
+            window.addEventListener('resize', function () {
+                if (garland && garland.isConnected) renderGarland();
+            });
         }
         function buildTree() {
             if (tree) return;
