@@ -78,7 +78,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=27';
+                css.href = '/holiday/holiday.css?v=28';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -236,9 +236,9 @@
         }
 
         // ------------------------------------------------- decorative FX
-        // All twinkling is driven by one ~15 fps timer instead of many CSS
+        // All twinkling is driven by one ~24 fps timer instead of many CSS
         // animations: the look stays, but the compositor runs far fewer times.
-        var FX_INTERVAL = 66;
+        var FX_INTERVAL = 41;
         function tickFx(time) {
             fxRaf = 0;
             if (!enabled || reduced) return;
