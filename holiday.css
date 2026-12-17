@@ -306,12 +306,11 @@ html.xin-auth #xin-tree {
   /* ear tips poke a few units above the viewBox; without this they are clipped */
   overflow: visible;
 }
-/* moving parts of the rabbit: ears, head, paws, tail and scarf */
+/* moving parts of the rabbit: ears, head, paws and tail */
 .xin-rabbit-hop .xin-ear,
 .xin-rabbit-hop .xin-head,
 .xin-rabbit-hop .xin-leg,
 .xin-rabbit-hop .xin-tail,
-.xin-rabbit-hop .xin-scarf-tail,
 .xin-rabbit-hop .xin-eye { transform-box: fill-box; }
 
 .xin-rabbit-hop .xin-ear {
@@ -351,14 +350,6 @@ html.xin-auth #xin-tree {
 @keyframes xin-tail {
   from { transform: rotate(-6deg); }
   to   { transform: rotate(8deg); }
-}
-
-.xin-rabbit-hop .xin-scarf-tail {
-  transform-origin: 50% 0;
-}
-@keyframes xin-scarf {
-  from { transform: rotate(-6deg); }
-  to   { transform: rotate(10deg); }
 }
 
 .xin-rabbit-hop .xin-eye {
@@ -436,7 +427,6 @@ html.xin-auth #xin-tree {
   .xin-rabbit-hop .xin-leg-front,
   .xin-rabbit-hop .xin-leg-back,
   .xin-rabbit-hop .xin-tail,
-  .xin-rabbit-hop .xin-scarf-tail,
   .xin-rabbit-hop .xin-eye { animation: none; }
 }
 

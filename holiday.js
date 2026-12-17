@@ -78,7 +78,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=33';
+                css.href = '/holiday/holiday.css?v=34';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -498,9 +498,6 @@
             '<ellipse cx="40" cy="80" rx="8.5" ry="4.2" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.4"/>' +
             '<path d="M34 79.4 l2.6 .8 M34 81.4 l2.6 .4" fill="none" stroke="#c9d3e0" stroke-width="1" stroke-linecap="round"/>' +
             '</g>' +
-            // the scarf band wraps the neck (the joint between head and body)
-            // and is partially hidden by the head; knot and end hang in front
-            '<path d="M41 49 Q50 55 60 50 L61 59 Q51 66 40 58 Z" fill="#d94336"/>' +
             '<g class="xin-head">' +
             '<circle cx="30" cy="44" r="17" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
             '<circle class="xin-eye" cx="22" cy="41" r="2.3" fill="#2b2b2b"/>' +
@@ -509,8 +506,6 @@
             '<path d="M15 49 q-3 4 -6 2 M15 49 q2 4 5 2" fill="none" stroke="#b98a99" stroke-width="1" stroke-linecap="round"/>' +
             '<circle cx="23" cy="51" r="3" fill="#ffd6e2" opacity=".8"/>' +
             '</g>' +
-            '<ellipse cx="44" cy="60.5" rx="4.6" ry="4.2" fill="#c23a2e"/>' +
-            '<path class="xin-scarf-tail" d="M41.5 62 Q39 69 40 76 Q44 78 47.5 76 Q46.5 69 46 62 Z" fill="#b83227"/>' +
             '</svg>';
         var rabbitRaf = 0;
         var printLayer = null;
@@ -568,7 +563,6 @@
             var legF = hop.querySelector('.xin-leg-front');
             var legB = hop.querySelector('.xin-leg-back');
             var tailEl = hop.querySelector('.xin-tail');
-            var scarfEl = hop.querySelector('.xin-scarf-tail');
             var eyeEl = hop.querySelector('.xin-eye');
             var x = -90;
             var dir = 1;
@@ -640,10 +634,6 @@
                 if (tailEl) {
                     o = 0.5 + 0.5 * Math.sin(pt * 6.28);
                     tailEl.style.transform = 'rotate(' + (-6 + 14 * o).toFixed(2) + 'deg)';
-                }
-                if (scarfEl) {
-                    o = 0.5 + 0.5 * Math.sin(pt * 5.24);
-                    scarfEl.style.transform = 'rotate(' + (-6 + 16 * o).toFixed(2) + 'deg)';
                 }
                 if (eyeEl) {
                     var blinkPhase = pt % 3.6;
