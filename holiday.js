@@ -78,7 +78,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=31';
+                css.href = '/holiday/holiday.css?v=32';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -488,16 +488,6 @@
             '</g></g>' +
             '<ellipse cx="58" cy="60" rx="24" ry="19" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
             '<ellipse cx="56" cy="65" rx="13" ry="11" fill="#ffffff" opacity=".9"/>' +
-            '<g class="xin-head">' +
-            '<circle cx="30" cy="44" r="17" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
-            '<circle class="xin-eye" cx="22" cy="41" r="2.3" fill="#2b2b2b"/>' +
-            '<circle cx="21.4" cy="40.2" r="0.7" fill="#ffffff"/>' +
-            '<ellipse cx="15" cy="47" rx="2.4" ry="2" fill="#ff8fa3"/>' +
-            '<path d="M15 49 q-3 4 -6 2 M15 49 q2 4 5 2" fill="none" stroke="#b98a99" stroke-width="1" stroke-linecap="round"/>' +
-            '<circle cx="23" cy="51" r="3" fill="#ffd6e2" opacity=".8"/>' +
-            '</g>' +
-            '<path d="M40 57 q12 7 24 2 l1 7 q-13 6 -26 -2 z" fill="#d94336"/>' +
-            '<path class="xin-scarf-tail" d="M64 66 l5 12 l-6 2 l-4 -11 z" fill="#c23a2e"/>' +
             '<g class="xin-leg xin-leg-back">' +
             '<ellipse cx="61" cy="70" rx="12" ry="11" fill="#f6f9fe" stroke="#c9d3e0" stroke-width="1.3"/>' +
             '<ellipse cx="64" cy="83" rx="15" ry="5.2" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.4"/>' +
@@ -508,6 +498,18 @@
             '<ellipse cx="40" cy="80" rx="8.5" ry="4.2" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.4"/>' +
             '<path d="M34 79.4 l2.6 .8 M34 81.4 l2.6 .4" fill="none" stroke="#c9d3e0" stroke-width="1" stroke-linecap="round"/>' +
             '</g>' +
+            '<g class="xin-head">' +
+            '<circle cx="30" cy="44" r="17" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<circle class="xin-eye" cx="22" cy="41" r="2.3" fill="#2b2b2b"/>' +
+            '<circle cx="21.4" cy="40.2" r="0.7" fill="#ffffff"/>' +
+            '<ellipse cx="15" cy="47" rx="2.4" ry="2" fill="#ff8fa3"/>' +
+            '<path d="M15 49 q-3 4 -6 2 M15 49 q2 4 5 2" fill="none" stroke="#b98a99" stroke-width="1" stroke-linecap="round"/>' +
+            '<circle cx="23" cy="51" r="3" fill="#ffd6e2" opacity=".8"/>' +
+            '</g>' +
+            // scarf: band around the neck, knot and a hanging end over the chest
+            '<path d="M36 56 Q45 64 56 58 L55 66 Q45 74 34 64 Z" fill="#d94336"/>' +
+            '<ellipse cx="39.5" cy="64" rx="5" ry="4.2" fill="#c23a2e"/>' +
+            '<path class="xin-scarf-tail" d="M38 66 Q35 72 36 77 Q39 79 43 77 Q43 71 42 65 Z" fill="#b83227"/>' +
             '</svg>';
         var rabbitRaf = 0;
         var printLayer = null;

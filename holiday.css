@@ -354,7 +354,7 @@ html.xin-auth #xin-tree {
 }
 
 .xin-rabbit-hop .xin-scarf-tail {
-  transform-origin: 0 0;
+  transform-origin: 50% 0;
 }
 @keyframes xin-scarf {
   from { transform: rotate(-6deg); }
