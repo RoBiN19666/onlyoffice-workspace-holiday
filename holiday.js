@@ -1,0 +1,392 @@
+/*
+ * New Year decoration for ONLYOFFICE Workspace.
+ *
+ * Injected by nginx into the portal pages; touches nothing on the server.
+ * - falling snow on a canvas, a garland strip and a small toggle button;
+ * - on the first open in a browser: one greeting card with a salute, signed
+ *   "Ваня В.". Shown once (localStorage), with a button to replay the salute.
+ *
+ * Per-user switch: the snowflake button (localStorage xinNYOff = "1").
+ * Global switch: remove the holiday line from nginx or delete this folder.
+ */
+(function () {
+    'use strict';
+    if (window.__xinNYInit) return;
+    window.__xinNYInit = true;
+
+    var OFF_KEY = 'xinNYOff';
+    var GREET_KEY = 'xinNYGreet';
+    var TITLE = 'С Наступающим Новым Годом!';
+    var BODY = 'Пусть новый год принесёт удачу, здоровье и много поводов для радости.';
+    var SIGN = 'Ваня В.';
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    // The stylesheet is attached here, so nginx only has to inject this one
+    // script (the main fix already uses the </head> injection point).
+    try {
+        if (!document.getElementById('xin-css')) {
+            var css = document.createElement('link');
+            css.id = 'xin-css';
+            css.rel = 'stylesheet';
+            css.href = '/holiday/holiday.css?v=2';
+            (document.head || document.documentElement).appendChild(css);
+        }
+    } catch (e) { /* styling is best-effort */ }
+
+    function read(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function write(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (e) { /* private mode */ }
+    }
+
+    var enabled = read(OFF_KEY) !== '1';
+    function applyState() {
+        if (document.documentElement) {
+            document.documentElement.classList.toggle('xin-off', !enabled);
+        }
+    }
+    applyState();
+
+    function ready(fn) {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', fn);
+        } else {
+            fn();
+        }
+    }
+
+    ready(function () {
+        applyState();
+        var garland = null;
+        var tree = null;
+        var snowCanvas = null;
+        var snowCtx = null;
+        var flakes = [];
+        var snowRaf = 0;
+
+        // ------------------------------------------------------------- snow
+        function sizeSnow() {
+            if (!snowCanvas) return;
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+        }
+        function makeFlakes() {
+            var count = Math.max(18, Math.min(60, Math.floor(window.innerWidth / 26)));
+            flakes = [];
+            for (var i = 0; i < count; i++) {
+                flakes.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    r: 1 + Math.random() * 2.2,
+                    s: 0.35 + Math.random() * 0.9,
+                    drift: (Math.random() - 0.5) * 0.25,
+                    alpha: 0.35 + Math.random() * 0.5,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        function tickSnow(time) {
+            snowRaf = 0;
+            if (!enabled || !snowCtx) return;
+            var w = snowCanvas.width;
+            var h = snowCanvas.height;
+            snowCtx.clearRect(0, 0, w, h);
+            snowCtx.fillStyle = '#ffffff';
+            for (var i = 0; i < flakes.length; i++) {
+                var f = flakes[i];
+                f.y += f.s;
+                f.x += Math.sin(time * 0.0006 + f.phase) * 0.35 + f.drift;
+                if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+                if (f.x < -6) f.x = w + 4;
+                if (f.x > w + 6) f.x = -4;
+                snowCtx.globalAlpha = f.alpha;
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                snowCtx.fill();
+            }
+            snowCtx.globalAlpha = 1;
+            snowRaf = window.requestAnimationFrame(tickSnow);
+        }
+        function startSnow() {
+            if (reduced || snowRaf) return;
+            if (!snowCanvas) {
+                snowCanvas = document.createElement('canvas');
+                snowCanvas.id = 'xin-snow';
+                document.body.appendChild(snowCanvas);
+                snowCtx = snowCanvas.getContext('2d');
+                window.addEventListener('resize', function () {
+                    sizeSnow();
+                    makeFlakes();
+                });
+            }
+            sizeSnow();
+            makeFlakes();
+            snowRaf = window.requestAnimationFrame(tickSnow);
+        }
+        function stopSnow() {
+            if (snowRaf) {
+                window.cancelAnimationFrame(snowRaf);
+                snowRaf = 0;
+            }
+            if (snowCtx && snowCanvas) {
+                snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            }
+        }
+
+        function buildGarland() {
+            if (garland) return;
+            garland = document.createElement('div');
+            garland.id = 'xin-garland';
+            document.body.appendChild(garland);
+        }
+        function buildTree() {
+            if (tree) return;
+            tree = document.createElement('div');
+            tree.id = 'xin-tree';
+            tree.setAttribute('aria-hidden', 'true');
+            tree.innerHTML =
+                '<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                '<rect x="91" y="208" width="18" height="30" rx="3" fill="#6b4a2b"/>' +
+                '<polygon points="100,36 62,102 138,102" fill="#0f7a45"/>' +
+                '<polygon points="100,74 48,164 152,164" fill="#0c6438"/>' +
+                '<polygon points="100,122 30,226 170,226" fill="#094f2c"/>' +
+                '<g class="xin-lights">' +
+                '<circle class="xin-lit" cx="86" cy="94" r="3.2" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="96" cy="86" r="3.2" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="106" cy="88" r="3.2" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="116" cy="96" r="3.2" fill="#7fb8ff"/>' +
+                '<circle class="xin-lit" cx="70" cy="152" r="3.4" fill="#7fb8ff"/>' +
+                '<circle class="xin-lit" cx="82" cy="142" r="3.4" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="94" cy="138" r="3.4" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="106" cy="142" r="3.4" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="118" cy="140" r="3.4" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="130" cy="150" r="3.4" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="58" cy="214" r="3.6" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="72" cy="200" r="3.6" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="86" cy="192" r="3.6" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="100" cy="190" r="3.6" fill="#7fb8ff"/>' +
+                '<circle class="xin-lit" cx="114" cy="194" r="3.6" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="128" cy="202" r="3.6" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="142" cy="214" r="3.6" fill="#ff5a5f"/>' +
+                '</g>' +
+                '<polygon class="xin-star" points="100,5 104.1,16.34 116.2,16.75 106.7,24.16 110,35.75 100,29 90,35.75 93.3,24.16 83.8,16.75 95.9,16.34" fill="#ffd84a"/>' +
+                '<ellipse cx="100" cy="266" rx="78" ry="6" fill="rgba(0,0,0,.25)"/>' +
+                '<rect x="40" y="226" width="46" height="34" rx="3" fill="#b83227"/>' +
+                '<rect x="38" y="222" width="50" height="9" rx="2" fill="#d94336"/>' +
+                '<rect x="60" y="222" width="8" height="38" fill="#f2cf6b"/>' +
+                '<circle cx="63" cy="220" r="5" fill="#f2cf6b"/>' +
+                '<circle cx="71" cy="220" r="5" fill="#f2cf6b"/>' +
+                '<rect x="104" y="234" width="42" height="28" rx="3" fill="#1e7a4a"/>' +
+                '<rect x="102" y="230" width="46" height="8" rx="2" fill="#25945a"/>' +
+                '<rect x="122" y="230" width="7" height="32" fill="#f2cf6b"/>' +
+                '<circle cx="124" cy="228" r="4.5" fill="#f2cf6b"/>' +
+                '<circle cx="131" cy="228" r="4.5" fill="#f2cf6b"/>' +
+                '<rect x="86" y="246" width="26" height="18" rx="3" fill="#c99a2e"/>' +
+                '<rect x="98" y="246" width="5" height="18" fill="#fff3c4"/>' +
+                '</svg>';
+            document.body.appendChild(tree);
+        }
+        function ensureDecoration() {
+            if (!enabled) return;
+            buildGarland();
+            buildTree();
+            if (!reduced) startSnow();
+        }
+        function removeDecoration() {
+            stopSnow();
+            if (garland && garland.parentNode) garland.parentNode.removeChild(garland);
+            garland = null;
+            if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
+            tree = null;
+        }
+
+        // -------------------------------------------------------- fireworks
+        function startFireworks(canvas) {
+            if (!canvas || canvas.__xinRunning) return;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            canvas.__xinRunning = true;
+
+            var cw = 0;
+            var ch = 0;
+            function fit() {
+                var dpr = window.devicePixelRatio || 1;
+                cw = window.innerWidth;
+                ch = window.innerHeight;
+                canvas.width = Math.max(1, Math.floor(cw * dpr));
+                canvas.height = Math.max(1, Math.floor(ch * dpr));
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            fit();
+            window.addEventListener('resize', fit);
+
+            var parts = [];
+            var lastLaunch = 0;
+            var started = performance.now();
+            var stopAt = started + 6500;
+
+            function burst(x, y) {
+                var hue = Math.floor(Math.random() * 360);
+                var n = 70 + Math.floor(Math.random() * 40);
+                for (var i = 0; i < n; i++) {
+                    var a = Math.random() * Math.PI * 2;
+                    var sp = 0.8 + Math.random() * 3.4;
+                    parts.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(a) * sp,
+                        vy: Math.sin(a) * sp,
+                        life: 1,
+                        decay: 0.009 + Math.random() * 0.012,
+                        hue: hue + (Math.random() * 50 - 25)
+                    });
+                }
+            }
+
+            function frame(t) {
+                if (!canvas.isConnected) {
+                    canvas.__xinRunning = false;
+                    return;
+                }
+                if (t >= stopAt && parts.length === 0) {
+                    ctx.clearRect(0, 0, cw, ch);
+                    canvas.__xinRunning = false;
+                    return;
+                }
+                // fade the previous frame so the sparks leave a short trail
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillStyle = 'rgba(0,0,0,0.16)';
+                ctx.fillRect(0, 0, cw, ch);
+                ctx.globalCompositeOperation = 'lighter';
+
+                if (t < stopAt && t - lastLaunch > 420) {
+                    lastLaunch = t;
+                    burst(cw * (0.15 + Math.random() * 0.7), ch * (0.12 + Math.random() * 0.4));
+                }
+                for (var i = parts.length - 1; i >= 0; i--) {
+                    var p = parts[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.02;
+                    p.vx *= 0.992;
+                    p.vy *= 0.992;
+                    p.life -= p.decay;
+                    if (p.life <= 0 || p.y > ch + 30) {
+                        parts.splice(i, 1);
+                        continue;
+                    }
+                    ctx.fillStyle = 'hsla(' + Math.round(p.hue) + ',100%,' +
+                        Math.round(55 + p.life * 30) + '%,' + p.life.toFixed(2) + ')';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 1.4 + p.life * 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                window.requestAnimationFrame(frame);
+            }
+            window.requestAnimationFrame(frame);
+        }
+
+        // ---------------------------------------------------------- greeting
+        function showGreeting() {
+            if (document.getElementById('xin-ny')) return;
+            var wrap = document.createElement('div');
+            wrap.id = 'xin-ny';
+
+            var canvas = document.createElement('canvas');
+            canvas.id = 'xin-fireworks';
+            wrap.appendChild(canvas);
+
+            var card = document.createElement('div');
+            card.className = 'xin-card';
+            card.setAttribute('role', 'dialog');
+            card.setAttribute('aria-modal', 'true');
+            card.setAttribute('aria-label', TITLE);
+
+            var heading = document.createElement('h2');
+            heading.textContent = TITLE;
+            var body = document.createElement('p');
+            body.textContent = BODY;
+            var sign = document.createElement('p');
+            sign.className = 'xin-sign';
+            sign.textContent = '— ' + SIGN;
+            var actions = document.createElement('div');
+            actions.className = 'xin-actions';
+
+            var again = null;
+            if (enabled) {
+                again = document.createElement('button');
+                again.type = 'button';
+                again.className = 'xin-btn';
+                again.textContent = 'Ещё салют';
+                again.addEventListener('click', function () {
+                    startFireworks(canvas);
+                });
+                actions.appendChild(again);
+            }
+
+            var close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'xin-btn xin-ghost';
+            close.textContent = 'Спасибо!';
+            actions.appendChild(close);
+
+            card.appendChild(heading);
+            card.appendChild(body);
+            card.appendChild(sign);
+            card.appendChild(actions);
+            wrap.appendChild(card);
+
+            function closeGreeting() {
+                document.removeEventListener('keydown', onKey, true);
+                if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+            }
+            function onKey(event) {
+                if (event.key === 'Escape' || event.keyCode === 27) closeGreeting();
+            }
+            close.addEventListener('click', closeGreeting);
+            wrap.addEventListener('click', function (event) {
+                if (event.target === wrap) closeGreeting();
+            });
+            document.addEventListener('keydown', onKey, true);
+
+            document.body.appendChild(wrap);
+            if (enabled && !reduced) startFireworks(canvas);
+            if (close.focus) {
+                try { close.focus(); } catch (e) { /* ignore */ }
+            }
+        }
+
+        // ------------------------------------------------------------ toggle
+        function buildToggle() {
+            if (document.getElementById('xin-toggle')) return;
+            var btn = document.createElement('button');
+            btn.id = 'xin-toggle';
+            btn.type = 'button';
+            btn.title = 'Новогоднее оформление';
+            btn.setAttribute('aria-label', 'Новогоднее оформление: включить или выключить');
+            btn.textContent = '❄';
+            btn.classList.toggle('xin-muted', !enabled);
+            btn.addEventListener('click', function () {
+                enabled = !enabled;
+                write(OFF_KEY, enabled ? '0' : '1');
+                applyState();
+                btn.classList.toggle('xin-muted', !enabled);
+                if (enabled) {
+                    ensureDecoration();
+                } else {
+                    removeDecoration();
+                }
+            });
+            document.body.appendChild(btn);
+        }
+
+        // -------------------------------------------------------------- init
+        buildToggle();
+        ensureDecoration();
+        if (read(GREET_KEY) !== '1') {
+            write(GREET_KEY, '1');
+            showGreeting();
+        }
+    });
+})();

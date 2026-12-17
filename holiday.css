@@ -1,0 +1,186 @@
+/* New Year decoration for ONLYOFFICE Workspace.
+ * Everything is namespaced xin- and injected by nginx; no portal files change. */
+
+/* --- garland along the very top edge --- */
+#xin-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  pointer-events: none;
+  z-index: 2147481000;
+  background-repeat: repeat-x;
+  background-size: 64px 10px;
+  background-image:
+    radial-gradient(circle at 8px 4px, rgba(255, 216, 74, .95) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 24px 5px, rgba(255, 90, 95, .95) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 40px 4px, rgba(93, 211, 158, .95) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 56px 5px, rgba(127, 184, 255, .95) 0 2.5px, transparent 3.5px);
+  opacity: .9;
+  box-shadow: 0 2px 10px rgba(255, 216, 74, .15);
+}
+
+/* --- falling snow --- */
+#xin-snow {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 2147480900;
+}
+
+/* --- greeting + fireworks overlay --- */
+#xin-ny {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 7, 18, .58);
+  animation: xin-fade .35s ease-out;
+}
+@keyframes xin-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+#xin-ny canvas#xin-fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.xin-card {
+  position: relative;
+  z-index: 1;
+  max-width: min(92vw, 620px);
+  padding: 34px 42px 26px;
+  border-radius: 18px;
+  text-align: center;
+  color: #fff7e0;
+  background: radial-gradient(120% 140% at 50% 0%, #14324d 0%, #0a1a2c 55%, #07121f 100%);
+  border: 1px solid rgba(255, 216, 74, .55);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, .55),
+    0 0 0 6px rgba(255, 216, 74, .08),
+    inset 0 0 60px rgba(255, 216, 74, .06);
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+.xin-card h2 {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 3.2vw, 34px);
+  line-height: 1.2;
+  letter-spacing: .2px;
+  background: linear-gradient(180deg, #fff6d5 0%, #ffd66b 60%, #e6ad3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgba(255, 216, 74, .25);
+}
+.xin-card p {
+  margin: 0 0 8px;
+  font-size: clamp(14px, 1.6vw, 17px);
+  color: #d9e6f5;
+}
+.xin-card .xin-sign {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #9fb2c7;
+  font-style: italic;
+}
+.xin-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.xin-btn {
+  appearance: none;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  border: 1px solid rgba(255, 216, 74, .65);
+  color: #241a05;
+  background: linear-gradient(180deg, #ffe9a6 0%, #ffd257 100%);
+  box-shadow: 0 6px 18px rgba(255, 210, 87, .25);
+  transition: transform .15s ease, filter .15s ease;
+}
+.xin-btn:hover { filter: brightness(1.06); }
+.xin-btn:active { transform: translateY(1px); }
+.xin-btn.xin-ghost {
+  background: transparent;
+  color: #ffe9a6;
+  box-shadow: none;
+}
+.xin-btn.xin-ghost:hover { background: rgba(255, 216, 74, .12); }
+
+/* --- per-user on/off button --- */
+#xin-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147481001;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 216, 74, .45);
+  background: rgba(10, 22, 38, .78);
+  color: #ffe9a6;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(6px);
+  opacity: .85;
+  transition: transform .15s ease, background .15s ease, opacity .15s ease;
+}
+#xin-toggle:hover { transform: scale(1.08); background: rgba(20, 40, 66, .92); opacity: 1; }
+#xin-toggle.xin-muted { opacity: .45; }
+
+/* --- Christmas tree with garland, star and gifts --- */
+#xin-tree {
+  position: fixed;
+  left: 14px;
+  bottom: 0;
+  width: clamp(110px, 12vw, 170px);
+  pointer-events: none;
+  z-index: 2147480800;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35));
+  user-select: none;
+}
+#xin-tree svg { display: block; width: 100%; height: auto; }
+#xin-tree .xin-lit { animation: xin-blink 2s ease-in-out infinite; }
+#xin-tree .xin-lit:nth-child(3n) { animation-delay: .45s; }
+#xin-tree .xin-lit:nth-child(3n+1) { animation-delay: .9s; }
+#xin-tree .xin-lit:nth-child(4n) { animation-delay: 1.3s; }
+@keyframes xin-blink {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+#xin-tree .xin-star {
+  animation: xin-twinkle 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 216, 74, .9));
+}
+@keyframes xin-twinkle {
+  0%, 100% { opacity: .85; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #xin-tree .xin-lit,
+  #xin-tree .xin-star { animation: none; }
+}
+
+/* --- disabled state --- */
+html.xin-off #xin-snow,
+html.xin-off #xin-garland,
+html.xin-off #xin-tree { display: none; }
