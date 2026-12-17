@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=7';
+            css.href = '/holiday/holiday.css?v=8';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -475,11 +475,24 @@
 
         function buildToggle() {
             if (document.getElementById('xin-top-toggle') || document.getElementById('xin-toggle')) return;
-            // Prefer the portal's own top bar: the button becomes another
-            // li.top-item-box, so it looks and behaves like the native items.
-            var topList = document.querySelector('.studio-top-panel > ul');
-            if (topList) {
-                var li = document.createElement('li');
+            // Prefer the portal's own top bar. Pages may contain several
+            // .studio-top-panel nodes (stubs for other layouts), so pick the one
+            // that is actually rendered and insert next to its native items.
+            var items = document.querySelectorAll('.studio-top-panel .top-item-box, .studio-top-panel .staff-profile-box');
+            var anchor = null;
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].getClientRects().length) anchor = items[i];
+            }
+            var host = anchor;
+            if (!host) {
+                var lists = document.querySelectorAll('.studio-top-panel > ul');
+                for (var j = 0; j < lists.length; j++) {
+                    if (lists[j].getClientRects().length) { host = lists[j]; break; }
+                }
+            }
+            if (host && host.parentNode) {
+                var isLi = host.tagName.toLowerCase() === 'li';
+                var li = document.createElement(isLi ? 'li' : 'div');
                 li.id = 'xin-top-toggle';
                 li.className = 'top-item-box xin-top-item' + (enabled ? '' : ' xin-muted');
                 var link = document.createElement('a');
@@ -497,7 +510,7 @@
                     toggleDecor(li);
                 });
                 li.appendChild(link);
-                topList.appendChild(li);
+                host.parentNode.appendChild(li);
                 return;
             }
             // Fallback for pages without the top bar.
