@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=14';
+            css.href = '/holiday/holiday.css?v=15';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -684,7 +684,7 @@
                 }
             }
             if (host && host.parentNode) {
-                var isLi = host.tagName.toLowerCase() === 'li';
+                var isLi = anchor ? anchor.tagName.toLowerCase() === 'li' : true;
                 var li = document.createElement(isLi ? 'li' : 'div');
                 li.id = 'xin-top-toggle';
                 li.className = 'top-item-box xin-top-item' + (enabled ? '' : ' xin-muted');
@@ -703,7 +703,18 @@
                     toggleDecor(li);
                 });
                 li.appendChild(link);
-                host.parentNode.appendChild(li);
+                if (anchor) {
+                    // Right after the last native item, and before a trailing
+                    // <li class="clear"> — otherwise the float wraps to a new line.
+                    host.parentNode.insertBefore(li, host.nextSibling);
+                } else {
+                    var clearTag = host.lastElementChild;
+                    if (clearTag && clearTag.className && /(^|\s)clear(\s|$)/.test(clearTag.className)) {
+                        host.insertBefore(li, clearTag);
+                    } else {
+                        host.appendChild(li);
+                    }
+                }
                 return;
             }
             // Fallback for pages without the top bar.

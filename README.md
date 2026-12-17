@@ -64,12 +64,12 @@ systemctl reload nginx
 - `nginx/onlyoffice-communityserver-98-holiday.conf` — отдельный include
   (`/etc/nginx/includes/` подхватывается глобом портала):
   - `location /holiday/` → `/var/www/onlyoffice/holiday/`;
-  - `sub_filter '</body>'` вставляет `<script src="/holiday/holiday.js?v=14">`.
+  - `sub_filter '</body>'` вставляет `<script src="/holiday/holiday.js?v=15">`.
     Точка `</body>` выбрана, чтобы не пересекаться с основным фиксом, который
     вставляет свои скрипты в `</head>`.
 - `holiday.js` сам подключает `holiday.css` (ссылка с id `xin-css`), так что nginx
   инжектит ровно один тег.
-- Версия в URL (`?v=14`) поднята для сброса кеша; при обновлении файлов поменяйте её
+- Версия в URL (`?v=15`) поднята для сброса кеша; при обновлении файлов поменяйте её
   в nginx-конфиге и в `holiday.js`.
 
 ## Удаление
