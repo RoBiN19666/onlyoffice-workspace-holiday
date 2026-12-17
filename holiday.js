@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=11';
+            css.href = '/holiday/holiday.css?v=12';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -204,43 +204,81 @@
             tree.setAttribute('aria-hidden', 'true');
             tree.innerHTML =
                 '<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-                '<rect x="91" y="208" width="18" height="30" rx="3" fill="#6b4a2b"/>' +
-                '<polygon points="100,36 62,102 138,102" fill="#0f7a45"/>' +
-                '<polygon points="100,74 48,164 152,164" fill="#0c6438"/>' +
-                '<polygon points="100,122 30,226 170,226" fill="#094f2c"/>' +
-                '<g class="xin-lights">' +
-                '<circle class="xin-lit" cx="86" cy="94" r="3.2" fill="#ffd84a"/>' +
-                '<circle class="xin-lit" cx="96" cy="86" r="3.2" fill="#ff5a5f"/>' +
-                '<circle class="xin-lit" cx="106" cy="88" r="3.2" fill="#7fe0a8"/>' +
-                '<circle class="xin-lit" cx="116" cy="96" r="3.2" fill="#7fb8ff"/>' +
-                '<circle class="xin-lit" cx="70" cy="152" r="3.4" fill="#7fb8ff"/>' +
-                '<circle class="xin-lit" cx="82" cy="142" r="3.4" fill="#ffd84a"/>' +
-                '<circle class="xin-lit" cx="94" cy="138" r="3.4" fill="#ff5a5f"/>' +
-                '<circle class="xin-lit" cx="106" cy="142" r="3.4" fill="#7fe0a8"/>' +
-                '<circle class="xin-lit" cx="118" cy="140" r="3.4" fill="#ffd84a"/>' +
-                '<circle class="xin-lit" cx="130" cy="150" r="3.4" fill="#ff5a5f"/>' +
-                '<circle class="xin-lit" cx="58" cy="214" r="3.6" fill="#ffd84a"/>' +
-                '<circle class="xin-lit" cx="72" cy="200" r="3.6" fill="#7fe0a8"/>' +
-                '<circle class="xin-lit" cx="86" cy="192" r="3.6" fill="#ff5a5f"/>' +
-                '<circle class="xin-lit" cx="100" cy="190" r="3.6" fill="#7fb8ff"/>' +
-                '<circle class="xin-lit" cx="114" cy="194" r="3.6" fill="#ffd84a"/>' +
-                '<circle class="xin-lit" cx="128" cy="202" r="3.6" fill="#7fe0a8"/>' +
-                '<circle class="xin-lit" cx="142" cy="214" r="3.6" fill="#ff5a5f"/>' +
+                '<defs><radialGradient id="xin-star-glow" cx="50%" cy="50%" r="50%">' +
+                '<stop offset="0%" stop-color="#ffd84a" stop-opacity=".85"/>' +
+                '<stop offset="100%" stop-color="#ffd84a" stop-opacity="0"/>' +
+                '</radialGradient></defs>' +
+                '<ellipse cx="100" cy="268" rx="84" ry="7" fill="#e9f2fb"/>' +
+                '<rect x="92" y="212" width="16" height="36" rx="3" fill="#6b4a2b"/>' +
+                '<path d="M96 214 v30 M100 214 v30 M104 214 v30" stroke="#5a3d23" stroke-width="1" opacity=".55"/>' +
+                '<polygon points="100,36 62,104 76,97 84,109 100,102 116,109 124,97 138,104" fill="#0f7a45"/>' +
+                '<polygon points="100,72 46,166 64,157 74,172 88,162 100,174 112,162 126,172 136,157 154,166" fill="#0c6438"/>' +
+                '<polygon points="100,120 26,230 46,220 58,238 76,223 92,240 108,223 124,238 142,220 162,230" fill="#094f2c"/>' +
+                '<polygon points="100,36 62,104 84,109 100,102" fill="#1b8f55" opacity=".45"/>' +
+                '<polygon points="100,72 46,166 74,172 100,174" fill="#1b8f55" opacity=".4"/>' +
+                '<polygon points="100,120 26,230 58,238 92,240" fill="#1b8f55" opacity=".35"/>' +
+                '<path d="M100 36 L88 54 L100 58 L112 54 Z" fill="#e8f3ff" opacity=".9"/>' +
+                '<path d="M100 72 L84 92 L100 98 L116 92 Z" fill="#e8f3ff" opacity=".8"/>' +
+                '<path d="M100 120 L80 144 L100 152 L120 144 Z" fill="#e8f3ff" opacity=".75"/>' +
+                '<g fill="none" stroke="rgba(255,216,74,.6)" stroke-width="1.4">' +
+                '<path d="M74 96 Q100 112 126 96"/>' +
+                '<path d="M58 158 Q100 180 142 158"/>' +
+                '<path d="M40 224 Q100 248 160 224"/>' +
                 '</g>' +
+                '<g class="xin-lights">' +
+                '<circle class="xin-lit" cx="80" cy="98" r="3.2" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="90" cy="103" r="3.2" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="100" cy="105" r="3.2" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="110" cy="103" r="3.2" fill="#7fb8ff"/>' +
+                '<circle class="xin-lit" cx="120" cy="98" r="3.2" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="64" cy="164" r="3.4" fill="#7fb8ff"/>' +
+                '<circle class="xin-lit" cx="76" cy="170" r="3.4" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="88" cy="174" r="3.4" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="100" cy="176" r="3.4" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="112" cy="174" r="3.4" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="124" cy="170" r="3.4" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="136" cy="164" r="3.4" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="48" cy="230" r="3.6" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="62" cy="236" r="3.6" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="78" cy="240" r="3.6" fill="#ff5a5f"/>' +
+                '<circle class="xin-lit" cx="94" cy="242" r="3.6" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="106" cy="242" r="3.6" fill="#7fb8ff"/>' +
+                '<circle class="xin-lit" cx="122" cy="240" r="3.6" fill="#ffd84a"/>' +
+                '<circle class="xin-lit" cx="138" cy="236" r="3.6" fill="#7fe0a8"/>' +
+                '<circle class="xin-lit" cx="152" cy="230" r="3.6" fill="#ff5a5f"/>' +
+                '</g>' +
+                '<g>' +
+                '<circle cx="84" cy="124" r="6" fill="#d94336"/><circle cx="82.2" cy="122.2" r="1.8" fill="#fff" opacity=".55"/>' +
+                '<circle cx="118" cy="130" r="6" fill="#ffd84a"/><circle cx="116.2" cy="128.2" r="1.8" fill="#fff" opacity=".55"/>' +
+                '<circle cx="64" cy="196" r="6" fill="#7fb8ff"/><circle cx="62.2" cy="194.2" r="1.8" fill="#fff" opacity=".55"/>' +
+                '<circle cx="136" cy="200" r="6" fill="#d94336"/><circle cx="134.2" cy="198.2" r="1.8" fill="#fff" opacity=".55"/>' +
+                '<circle cx="100" cy="210" r="5.5" fill="#ffd84a"/><circle cx="98.4" cy="208.4" r="1.6" fill="#fff" opacity=".55"/>' +
+                '</g>' +
+                '<circle cx="100" cy="22" r="20" fill="url(#xin-star-glow)"/>' +
                 '<polygon class="xin-star" points="100,5 104.1,16.34 116.2,16.75 106.7,24.16 110,35.75 100,29 90,35.75 93.3,24.16 83.8,16.75 95.9,16.34" fill="#ffd84a"/>' +
-                '<ellipse cx="100" cy="266" rx="78" ry="6" fill="rgba(0,0,0,.25)"/>' +
-                '<rect x="40" y="226" width="46" height="34" rx="3" fill="#b83227"/>' +
-                '<rect x="38" y="222" width="50" height="9" rx="2" fill="#d94336"/>' +
-                '<rect x="60" y="222" width="8" height="38" fill="#f2cf6b"/>' +
-                '<circle cx="63" cy="220" r="5" fill="#f2cf6b"/>' +
-                '<circle cx="71" cy="220" r="5" fill="#f2cf6b"/>' +
-                '<rect x="104" y="234" width="42" height="28" rx="3" fill="#1e7a4a"/>' +
-                '<rect x="102" y="230" width="46" height="8" rx="2" fill="#25945a"/>' +
-                '<rect x="122" y="230" width="7" height="32" fill="#f2cf6b"/>' +
-                '<circle cx="124" cy="228" r="4.5" fill="#f2cf6b"/>' +
-                '<circle cx="131" cy="228" r="4.5" fill="#f2cf6b"/>' +
-                '<rect x="86" y="246" width="26" height="18" rx="3" fill="#c99a2e"/>' +
-                '<rect x="98" y="246" width="5" height="18" fill="#fff3c4"/>' +
+                '<ellipse cx="100" cy="266" rx="86" ry="7" fill="rgba(20,40,70,.22)"/>' +
+                '<rect x="32" y="228" width="52" height="36" rx="4" fill="#b83227"/>' +
+                '<rect x="30" y="223" width="56" height="10" rx="2" fill="#d94336"/>' +
+                '<rect x="52" y="223" width="9" height="41" fill="#f2cf6b"/>' +
+                '<ellipse cx="53" cy="221" rx="7" ry="5" fill="#f2cf6b"/>' +
+                '<ellipse cx="64" cy="221" rx="7" ry="5" fill="#f2cf6b"/>' +
+                '<circle cx="58.5" cy="222" r="3.4" fill="#e0b54b"/>' +
+                '<circle cx="40" cy="242" r="2" fill="#fff" opacity=".3"/>' +
+                '<circle cx="46" cy="254" r="2" fill="#fff" opacity=".3"/>' +
+                '<circle cx="72" cy="240" r="2" fill="#fff" opacity=".3"/>' +
+                '<circle cx="76" cy="254" r="2" fill="#fff" opacity=".3"/>' +
+                '<rect x="102" y="238" width="48" height="28" rx="4" fill="#1e7a4a"/>' +
+                '<rect x="100" y="234" width="52" height="8" rx="2" fill="#25945a"/>' +
+                '<rect x="122" y="234" width="7" height="32" fill="#f2cf6b"/>' +
+                '<ellipse cx="123" cy="232" rx="5.5" ry="4" fill="#f2cf6b"/>' +
+                '<ellipse cx="132" cy="232" rx="5.5" ry="4" fill="#f2cf6b"/>' +
+                '<circle cx="127.5" cy="233" r="2.8" fill="#e0b54b"/>' +
+                '<path d="M104 250 h44" stroke="#fff" stroke-width="2" opacity=".18"/>' +
+                '<path d="M104 258 h44" stroke="#fff" stroke-width="2" opacity=".18"/>' +
+                '<rect x="84" y="250" width="28" height="20" rx="3" fill="#c99a2e"/>' +
+                '<rect x="96" y="250" width="5" height="20" fill="#fff3c4"/>' +
+                '<circle cx="98.5" cy="248" r="4" fill="#fff3c4"/>' +
+                '<circle cx="105.5" cy="248" r="4" fill="#fff3c4"/>' +
                 '</svg>';
             document.body.appendChild(tree);
         }
