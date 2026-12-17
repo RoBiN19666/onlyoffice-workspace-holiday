@@ -321,6 +321,77 @@ html.xin-auth #xin-tree {
   height: 100%;
   transform-origin: 50% 50%;
 }
+/* moving parts of the rabbit: ears, head, paws, tail and scarf */
+.xin-rabbit-hop .xin-ear,
+.xin-rabbit-hop .xin-head,
+.xin-rabbit-hop .xin-leg,
+.xin-rabbit-hop .xin-tail,
+.xin-rabbit-hop .xin-scarf-tail,
+.xin-rabbit-hop .xin-eye { transform-box: fill-box; }
+
+.xin-rabbit-hop .xin-ear {
+  transform-origin: 50% 100%;
+  animation: xin-ear .95s ease-in-out infinite alternate;
+}
+.xin-rabbit-hop .xin-ear-r { animation-duration: 1.1s; animation-delay: .15s; }
+@keyframes xin-ear {
+  from { transform: rotate(-5deg); }
+  to   { transform: rotate(7deg); }
+}
+
+.xin-rabbit-hop .xin-head {
+  transform-origin: 50% 100%;
+  animation: xin-head .72s ease-in-out infinite alternate;
+}
+@keyframes xin-head {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to   { transform: translateY(-1.5px) rotate(2deg); }
+}
+
+.xin-rabbit-hop .xin-leg-front {
+  transform-origin: 50% 0;
+  animation: xin-leg-front .38s ease-in-out infinite alternate;
+}
+.xin-rabbit-hop .xin-leg-back {
+  transform-origin: 50% 0;
+  animation: xin-leg-back .38s ease-in-out infinite alternate;
+  animation-delay: .19s;
+}
+@keyframes xin-leg-front {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(-3px) rotate(-8deg); }
+}
+@keyframes xin-leg-back {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(-2px) rotate(6deg); }
+}
+
+.xin-rabbit-hop .xin-tail {
+  transform-origin: 25% 50%;
+  animation: xin-tail .5s ease-in-out infinite alternate;
+}
+@keyframes xin-tail {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(8deg); }
+}
+
+.xin-rabbit-hop .xin-scarf-tail {
+  transform-origin: 0 0;
+  animation: xin-scarf .6s ease-in-out infinite alternate;
+}
+@keyframes xin-scarf {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(10deg); }
+}
+
+.xin-rabbit-hop .xin-eye {
+  transform-origin: 50% 50%;
+  animation: xin-eye 3.6s ease-in-out infinite;
+}
+@keyframes xin-eye {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(.12); }
+}
 
 #xin-auth-wish {
   position: fixed;
@@ -358,6 +429,13 @@ html.xin-auth #xin-tree {
   #xin-ny .xin-card { animation: none; opacity: 1; transform: none; }
   #xin-auth-rabbit { left: 12%; }
   #xin-auth-field .xin-spark { animation: none; opacity: .7; }
+  .xin-rabbit-hop .xin-ear,
+  .xin-rabbit-hop .xin-head,
+  .xin-rabbit-hop .xin-leg-front,
+  .xin-rabbit-hop .xin-leg-back,
+  .xin-rabbit-hop .xin-tail,
+  .xin-rabbit-hop .xin-scarf-tail,
+  .xin-rabbit-hop .xin-eye { animation: none; }
 }
 
 /* --- disabled state --- */

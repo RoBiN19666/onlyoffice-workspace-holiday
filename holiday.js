@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=10';
+            css.href = '/holiday/holiday.css?v=11';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -262,11 +262,6 @@
             '<circle class="xin-spark" cx="1290" cy="126" r="1.8" fill="#cfe2fb"/>' +
             '<circle class="xin-spark" cx="1390" cy="138" r="2.2" fill="#cfe2fb"/>' +
             '</g>' +
-            '<g fill="#dfeaf7">' +
-            '<ellipse cx="330" cy="150" rx="60" ry="8"/>' +
-            '<ellipse cx="980" cy="148" rx="80" ry="9"/>' +
-            '<ellipse cx="1340" cy="150" rx="55" ry="7"/>' +
-            '</g>' +
             '</svg>';
         function buildAuthField() {
             if (document.getElementById('xin-auth-field')) return;
@@ -278,23 +273,29 @@
         }
         var RABBIT_SVG =
             '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-            '<circle cx="84" cy="62" r="8" fill="#ffffff" stroke="#c9d3e0" stroke-width="1.5"/>' +
-            '<ellipse cx="26" cy="16" rx="6" ry="17" transform="rotate(-8 26 16)" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
-            '<ellipse cx="42" cy="14" rx="6" ry="17" transform="rotate(8 42 14)" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
-            '<ellipse cx="26" cy="17" rx="2.8" ry="11" transform="rotate(-8 26 17)" fill="#ffd6e2"/>' +
-            '<ellipse cx="42" cy="15" rx="2.8" ry="11" transform="rotate(8 42 15)" fill="#ffd6e2"/>' +
+            '<circle class="xin-tail" cx="84" cy="62" r="8" fill="#ffffff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<g transform="rotate(-8 26 16)"><g class="xin-ear xin-ear-l">' +
+            '<ellipse cx="26" cy="16" rx="6" ry="17" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<ellipse cx="26" cy="17" rx="2.8" ry="11" fill="#ffd6e2"/>' +
+            '</g></g>' +
+            '<g transform="rotate(8 42 14)"><g class="xin-ear xin-ear-r">' +
+            '<ellipse cx="42" cy="14" rx="6" ry="17" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
+            '<ellipse cx="42" cy="15" rx="2.8" ry="11" fill="#ffd6e2"/>' +
+            '</g></g>' +
             '<ellipse cx="58" cy="60" rx="24" ry="19" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
             '<ellipse cx="56" cy="65" rx="13" ry="11" fill="#ffffff" opacity=".9"/>' +
+            '<g class="xin-head">' +
             '<circle cx="30" cy="44" r="17" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.5"/>' +
-            '<circle cx="22" cy="41" r="2.3" fill="#2b2b2b"/>' +
+            '<circle class="xin-eye" cx="22" cy="41" r="2.3" fill="#2b2b2b"/>' +
             '<circle cx="21.4" cy="40.2" r="0.7" fill="#ffffff"/>' +
             '<ellipse cx="15" cy="47" rx="2.4" ry="2" fill="#ff8fa3"/>' +
             '<path d="M15 49 q-3 4 -6 2 M15 49 q2 4 5 2" fill="none" stroke="#b98a99" stroke-width="1" stroke-linecap="round"/>' +
             '<circle cx="23" cy="51" r="3" fill="#ffd6e2" opacity=".8"/>' +
+            '</g>' +
             '<path d="M40 57 q12 7 24 2 l1 7 q-13 6 -26 -2 z" fill="#d94336"/>' +
-            '<path d="M64 66 l5 12 l-6 2 l-4 -11 z" fill="#c23a2e"/>' +
-            '<ellipse cx="44" cy="78" rx="9" ry="4.5" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
-            '<ellipse cx="66" cy="80" rx="11" ry="4.8" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
+            '<path class="xin-scarf-tail" d="M64 66 l5 12 l-6 2 l-4 -11 z" fill="#c23a2e"/>' +
+            '<ellipse class="xin-leg xin-leg-front" cx="44" cy="78" rx="9" ry="4.5" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
+            '<ellipse class="xin-leg xin-leg-back" cx="66" cy="80" rx="11" ry="4.8" fill="#fbfdff" stroke="#c9d3e0" stroke-width="1.2"/>' +
             '</svg>';
         var rabbitRaf = 0;
         function startRabbit(runner, hop) {
