@@ -78,7 +78,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=29';
+                css.href = '/holiday/holiday.css?v=30';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
