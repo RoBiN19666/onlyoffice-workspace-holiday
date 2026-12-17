@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=5';
+            css.href = '/holiday/holiday.css?v=6';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -341,6 +341,17 @@
             canvas.id = 'xin-fireworks';
             wrap.appendChild(canvas);
 
+            var envWrap = document.createElement('div');
+            envWrap.className = 'xin-env-wrap';
+            envWrap.setAttribute('aria-hidden', 'true');
+            var envelope = document.createElement('div');
+            envelope.className = 'xin-envelope';
+            var flap = document.createElement('div');
+            flap.className = 'xin-flap';
+            envelope.appendChild(flap);
+            envWrap.appendChild(envelope);
+            wrap.appendChild(envWrap);
+
             var card = document.createElement('div');
             card.className = 'xin-card';
             card.setAttribute('role', 'dialog');
@@ -395,7 +406,12 @@
             document.addEventListener('keydown', onKey, true);
 
             document.body.appendChild(wrap);
-            if (enabled && !reduced) startFireworks(canvas);
+            if (enabled && !reduced) {
+                // let the envelope open and the card come out before the salute
+                window.setTimeout(function () {
+                    if (canvas.isConnected) startFireworks(canvas);
+                }, 1500);
+            }
             if (close.focus) {
                 try { close.focus(); } catch (e) { /* ignore */ }
             }
