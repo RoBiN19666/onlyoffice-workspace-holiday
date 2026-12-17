@@ -46,14 +46,14 @@
         var now = new Date();
         var year = now.getFullYear();
         var seasonYear;
-        if (now.getMonth() === 11 && now.getDate() >= 18) {
+        if (now.getMonth() === 11 && now.getDate() >= 17) {
             seasonYear = year + 1;
         } else if (now.getMonth() === 0 && now.getDate() <= 14) {
             seasonYear = year;
         } else {
             return null;
         }
-        var start = new Date(seasonYear - 1, 11, 18, 0, 0, 0, 0);
+        var start = new Date(seasonYear - 1, 11, 17, 0, 0, 0, 0);
         var newYear = new Date(seasonYear, 0, 1, 0, 0, 0, 0);
         var end = new Date(seasonYear, 0, 15, 0, 0, 0, 0);
         if (now < start || now >= end) return null;
@@ -77,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=6';
+            css.href = '/holiday/holiday.css?v=7';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
@@ -104,6 +104,12 @@
         applyState();
         var garland = null;
         var tree = null;
+        var treeMirror = null;
+        var authWish = null;
+        var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
+        if (isAuth && document.documentElement) {
+            document.documentElement.classList.add('xin-auth');
+        }
         var snowCanvas = null;
         var snowCtx = null;
         var flakes = [];
@@ -188,6 +194,7 @@
             if (tree) return;
             tree = document.createElement('div');
             tree.id = 'xin-tree';
+            tree.className = 'xin-tree';
             tree.setAttribute('aria-hidden', 'true');
             tree.innerHTML =
                 '<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -231,10 +238,38 @@
                 '</svg>';
             document.body.appendChild(tree);
         }
+        function buildTreeMirror() {
+            if (treeMirror || !tree) return;
+            treeMirror = document.createElement('div');
+            treeMirror.id = 'xin-tree-mirror';
+            treeMirror.className = 'xin-tree';
+            treeMirror.setAttribute('aria-hidden', 'true');
+            treeMirror.innerHTML = tree.innerHTML;
+            document.body.appendChild(treeMirror);
+        }
+        function buildAuthWish() {
+            if (authWish) return;
+            authWish = document.createElement('div');
+            authWish.id = 'xin-auth-wish';
+            authWish.setAttribute('aria-hidden', 'true');
+            var title = document.createElement('div');
+            title.className = 'xin-wish-title';
+            title.textContent = TITLE;
+            var sign = document.createElement('div');
+            sign.className = 'xin-wish-sign';
+            sign.textContent = '— ' + SIGN;
+            authWish.appendChild(title);
+            authWish.appendChild(sign);
+            document.body.appendChild(authWish);
+        }
         function ensureDecoration() {
             if (!enabled) return;
             buildGarland();
             buildTree();
+            if (isAuth) {
+                buildTreeMirror();
+                buildAuthWish();
+            }
             if (!reduced) startSnow();
         }
         function removeDecoration() {
@@ -243,6 +278,10 @@
             garland = null;
             if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
             tree = null;
+            if (treeMirror && treeMirror.parentNode) treeMirror.parentNode.removeChild(treeMirror);
+            treeMirror = null;
+            if (authWish && authWish.parentNode) authWish.parentNode.removeChild(authWish);
+            authWish = null;
         }
 
         // -------------------------------------------------------- fireworks
@@ -418,8 +457,50 @@
         }
 
         // ------------------------------------------------------------ toggle
+        function toggleDecor(btn) {
+            enabled = !enabled;
+            if (enabled) {
+                remove(OFF_KEY);
+            } else {
+                write(OFF_KEY, season.id);
+            }
+            applyState();
+            if (btn) btn.classList.toggle('xin-muted', !enabled);
+            if (enabled) {
+                ensureDecoration();
+            } else {
+                removeDecoration();
+            }
+        }
+
         function buildToggle() {
-            if (document.getElementById('xin-toggle')) return;
+            if (document.getElementById('xin-top-toggle') || document.getElementById('xin-toggle')) return;
+            // Prefer the portal's own top bar: the button becomes another
+            // li.top-item-box, so it looks and behaves like the native items.
+            var topList = document.querySelector('.studio-top-panel > ul');
+            if (topList) {
+                var li = document.createElement('li');
+                li.id = 'xin-top-toggle';
+                li.className = 'top-item-box xin-top-item' + (enabled ? '' : ' xin-muted');
+                var link = document.createElement('a');
+                link.className = 'inner-text';
+                link.href = 'javascript:void(0)';
+                link.title = 'Новогоднее оформление';
+                link.setAttribute('aria-label', 'Новогоднее оформление: включить или выключить');
+                var glyph = document.createElement('span');
+                glyph.className = 'xin-glyph';
+                glyph.textContent = '❄';
+                link.appendChild(glyph);
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    toggleDecor(li);
+                });
+                li.appendChild(link);
+                topList.appendChild(li);
+                return;
+            }
+            // Fallback for pages without the top bar.
             var btn = document.createElement('button');
             btn.id = 'xin-toggle';
             btn.type = 'button';
@@ -428,19 +509,7 @@
             btn.textContent = '❄';
             btn.classList.toggle('xin-muted', !enabled);
             btn.addEventListener('click', function () {
-                enabled = !enabled;
-                if (enabled) {
-                    remove(OFF_KEY);
-                } else {
-                    write(OFF_KEY, season.id);
-                }
-                applyState();
-                btn.classList.toggle('xin-muted', !enabled);
-                if (enabled) {
-                    ensureDecoration();
-                } else {
-                    removeDecoration();
-                }
+                toggleDecor(btn);
             });
             document.body.appendChild(btn);
         }
@@ -460,18 +529,16 @@
             if (seasonInfo()) return;
             remove(OFF_KEY);
             remove(GREET_KEY);
-            stopSnow();
-            if (garland && garland.parentNode) garland.parentNode.removeChild(garland);
-            garland = null;
-            if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
-            tree = null;
-            var t = document.getElementById('xin-toggle');
-            if (t && t.parentNode) t.parentNode.removeChild(t);
-            var g = document.getElementById('xin-ny');
-            if (g && g.parentNode) g.parentNode.removeChild(g);
-            var c = document.getElementById('xin-css');
-            if (c && c.parentNode) c.parentNode.removeChild(c);
-            if (document.documentElement) document.documentElement.classList.remove('xin-off');
+            removeDecoration();
+            var ids = ['xin-toggle', 'xin-top-toggle', 'xin-ny', 'xin-css'];
+            for (var i = 0; i < ids.length; i++) {
+                var el = document.getElementById(ids[i]);
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+            }
+            if (document.documentElement) {
+                document.documentElement.classList.remove('xin-off');
+                document.documentElement.classList.remove('xin-auth');
+            }
         }, 5 * 60 * 1000);
     });
 })();
