@@ -35,7 +35,9 @@
     // The decoration lives from 18 December (local time) to the end of 14 January.
     // Override for a preview: ?xinny=eve, ?xinny=ny or ?xinny=off.
     function seasonInfo() {
-        var forced = /[?&]xinny=([a-z0-9]+)/i.exec(window.location.search || '');
+        // Look in the whole URL: the portal keeps an anchor (#1250) in the
+        // address and a test parameter may end up in the query or after the hash.
+        var forced = /[?&#]xinny=([a-z0-9]+)/i.exec(window.location.href || '');
         if (forced) {
             var v = forced[1].toLowerCase();
             if (v === '0' || v === 'off') return null;
@@ -75,7 +77,7 @@
             var css = document.createElement('link');
             css.id = 'xin-css';
             css.rel = 'stylesheet';
-            css.href = '/holiday/holiday.css?v=4';
+            css.href = '/holiday/holiday.css?v=5';
             (document.head || document.documentElement).appendChild(css);
         }
     } catch (e) { /* styling is best-effort */ }
