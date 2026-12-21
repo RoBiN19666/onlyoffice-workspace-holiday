@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v53';
+    window.__xinNYBuild = 'v54';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -434,6 +434,7 @@
             var active = detectEditorContext();
             if (active) {
                 editorContext = true;
+                stopSnow();
                 removeTreeAndToggles();
                 return;
             }
@@ -444,6 +445,7 @@
                 if (enabled && !isEditor && !isDocSpace && !isShareWindow && seasonInfo()) {
                     buildTree();
                     buildToggle();
+                    if (!reduced) startSnow();
                 }
             }
         }
@@ -1277,7 +1279,7 @@
                 buildAuthRabbit();
                 buildAuthMascot();
             }
-            if (!reduced) startSnow();
+            if (!reduced && !isEditor && !isShareWindow && !editorContext) startSnow();
             startFx();
         }
         function removeDecoration() {
