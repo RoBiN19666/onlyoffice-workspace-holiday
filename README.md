@@ -87,6 +87,8 @@ systemctl reload nginx
   инжектит ровно один тег.
 - Версий в URL нет: `/holiday/` отдаётся с `Cache-Control: no-cache`, поэтому браузер
   перепроверяет файлы при каждом открытии, а номера версий поднимать не нужно.
+- Теги и GitHub Releases продолжают вестись для истории; на сервер ставится `main`
+  через `update.sh` (или конкретный тег вручную).
 - Обновление: `sudo bash update.sh` (или `git fetch origin && git reset --hard origin/main && sudo bash install.sh`).
 
 ## Удаление
