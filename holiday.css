@@ -563,6 +563,11 @@ html.xin-light #xin-auth-rabbit svg [stroke="#b98a99"] {
   100% { transform: translate(var(--dx, 18px), -68px) rotate(12deg) scale(1.1); opacity: 0; }
 }
 
+/* --- editor context (an editor iframe is open or the page is an editor) --- */
+html.xin-editor-mode #xin-tree,
+html.xin-editor-mode #xin-toggle,
+html.xin-editor-mode #xin-top-toggle { display: none; }
+
 /* --- disabled state --- */
 html.xin-off #xin-snow,
 html.xin-off #xin-garland,

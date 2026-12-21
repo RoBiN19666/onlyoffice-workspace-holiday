@@ -320,6 +320,44 @@
                 }
             }
         }, 4000);
+
+        // Editor pages can be reached by a route our path checks do not know
+        // (for example an editor iframe embedded into the Workspace Documents
+        // module). Hide only the tree and the toggle there; the Files list
+        // itself must keep them.
+        var editorContext = false;
+        function detectEditorContext() {
+            try {
+                if (document.body && document.body.getAttribute('role') === 'application' &&
+                    document.getElementById('viewport')) return true;
+                if (document.getElementById('viewport') &&
+                    document.querySelector('#sktoolbar, .skformula, #loading-mask')) return true;
+                var frames = document.querySelectorAll('iframe');
+                for (var i = 0; i < frames.length; i++) {
+                    var fr = frames[i];
+                    var r = fr.getBoundingClientRect();
+                    if (!fr.getClientRects().length || r.width < 300 || r.height < 200) continue;
+                    if (r.bottom <= 0 || r.right <= 0 || r.top >= window.innerHeight || r.left >= window.innerWidth) continue;
+                    var src = fr.getAttribute('src') || '';
+                    if (/(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|documenteditor|presentationeditor/i.test(src)) return true;
+                    try {
+                        var d = fr.contentDocument || (fr.contentWindow && fr.contentWindow.document);
+                        if (d && d.body && d.body.getAttribute('role') === 'application' && d.getElementById('viewport')) return true;
+                    } catch (e) { /* cross-origin iframe */ }
+                }
+            } catch (e) { /* ignore */ }
+            return false;
+        }
+        function syncEditorMode() {
+            var active = detectEditorContext();
+            if (active === editorContext) return;
+            editorContext = active;
+            if (document.documentElement) {
+                document.documentElement.classList.toggle('xin-editor-mode', active);
+            }
+        }
+        syncEditorMode();
+        window.setInterval(syncEditorMode, 800);
         var snowCanvas = null;
         var snowCtx = null;
         var flakes = [];
