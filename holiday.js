@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v55';
+    window.__xinNYBuild = 'v56';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -462,10 +462,15 @@
         // ------------------------------------------------------------- snow
         function sizeSnow() {
             if (!snowCanvas) return;
-            // slightly below full resolution: enough to keep small snowflake
-            // arms readable, still cheaper to composite than a full-size canvas
-            snowCanvas.width = Math.max(1, Math.floor(window.innerWidth * 0.7));
-            snowCanvas.height = Math.max(1, Math.floor(window.innerHeight * 0.7));
+            // Match the physical screen resolution so small snowflakes stay
+            // crisp (browser zoom raises devicePixelRatio too). Cap the backing
+            // store at ~6 MP to keep the 24 fps loop cheap on huge screens.
+            var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+            var area = Math.max(1, window.innerWidth * window.innerHeight);
+            if (area * dpr * dpr > 6000000) dpr = Math.max(1, Math.sqrt(6000000 / area));
+            snowCanvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+            snowCanvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+            if (snowCtx) snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         function buildSnowSprites() {
             var color = light ? '#547eb6' : '#ffffff';
@@ -579,22 +584,22 @@
         }
         function makeFlakes() {
             if (snowSpritesLight !== light || !snowSprites.length) buildSnowSprites();
-            var cw = snowCanvas ? snowCanvas.width : window.innerWidth;
-            var ch = snowCanvas ? snowCanvas.height : window.innerHeight;
-            var count = Math.max(18, Math.min(32, Math.floor(cw / 42)));
+            var cw = window.innerWidth || 1;
+            var ch = window.innerHeight || 1;
+            var count = Math.max(18, Math.min(32, Math.floor(cw / 60)));
             flakes = [];
             for (var i = 0; i < count; i++) {
-                var size = (light ? 2.1 : 2.0) + Math.random() * 2.4;
+                var size = (light ? 3.0 : 2.9) + Math.random() * 3.4;
                 var shape = Math.floor(Math.random() * snowSprites.length);
                 // keep the smallest flakes as classic six-arm shapes so they
                 // do not collapse into featureless specks
-                if (size < 2.8) shape = Math.floor(Math.random() * 3);
+                if (size < 4.0) shape = Math.floor(Math.random() * 3);
                 flakes.push({
                     x: Math.random() * cw,
                     y: Math.random() * ch,
                     size: size,
-                    s: 0.25 + Math.random() * 0.75,
-                    drift: (Math.random() - 0.5) * 0.2,
+                    s: 0.35 + Math.random() * 1.05,
+                    drift: (Math.random() - 0.5) * 0.25,
                     alpha: light ? 0.55 + Math.random() * 0.35 : 0.45 + Math.random() * 0.45,
                     phase: Math.random() * Math.PI * 2,
                     shape: shape,
@@ -606,13 +611,13 @@
         function drawSnow(time) {
             if (!snowCtx || !snowCanvas) return;
             if (snowSpritesLight !== light || !snowSprites.length) buildSnowSprites();
-            var w = snowCanvas.width;
-            var h = snowCanvas.height;
+            var w = window.innerWidth || snowCanvas.width;
+            var h = window.innerHeight || snowCanvas.height;
             snowCtx.clearRect(0, 0, w, h);
             for (var i = 0; i < flakes.length; i++) {
                 var f = flakes[i];
                 f.y += f.s;
-                f.x += Math.sin(time * 0.0006 + f.phase) * 0.35 + f.drift;
+                f.x += Math.sin(time * 0.0006 + f.phase) * 0.5 + f.drift;
                 f.rot += f.rotSpeed;
                 if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
                 if (f.x < -8) f.x = w + 4;
