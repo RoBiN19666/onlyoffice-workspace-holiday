@@ -70,7 +70,7 @@ Python и база не требуются. После установки — `C
 Проверка:
 
 ```bash
-curl -s http://127.0.0.1/ | grep -o '/holiday/holiday.js?v=[0-9]*'
+curl -s http://127.0.0.1/ | grep -o '/holiday/holiday.js'
 curl -sI http://127.0.0.1/holiday/holiday.js | head -1
 systemctl reload nginx
 ```
@@ -80,13 +80,14 @@ systemctl reload nginx
 - `nginx/onlyoffice-communityserver-98-holiday.conf` — отдельный include
   (`/etc/nginx/includes/` подхватывается глобом портала):
   - `location /holiday/` → `/var/www/onlyoffice/holiday/`;
-  - `sub_filter '</body>'` вставляет `<script src="/holiday/holiday.js?v=42">`.
+  - `sub_filter '</body>'` вставляет `<script src="/holiday/holiday.js">`.
     Точка `</body>` выбрана, чтобы не пересекаться с основным фиксом, который
     вставляет свои скрипты в `</head>`.
 - `holiday.js` сам подключает `holiday.css` (ссылка с id `xin-css`), так что nginx
   инжектит ровно один тег.
-- Версия в URL (`?v=42`) поднята для сброса кеша; при обновлении файлов поменяйте её
-  в nginx-конфиге и в `holiday.js`.
+- Версий в URL нет: `/holiday/` отдаётся с `Cache-Control: no-cache`, поэтому браузер
+  перепроверяет файлы при каждом открытии, а номера версий поднимать не нужно.
+- Обновление: `sudo bash update.sh` (или `git fetch origin && git reset --hard origin/main && sudo bash install.sh`).
 
 ## Удаление
 
