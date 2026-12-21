@@ -69,6 +69,13 @@
         'С Новым Годом! Пусть в вашем доме всегда будет место для праздника, а в сердце — для радости.'
     ];
     var SIGN = 'Ваня В.';
+    var MASCOT_SONGS = [
+        'В лесу родилась ёлочка',
+        'Маленькой ёлочке холодно зимой',
+        'Белые снежинки',
+        'Кабы не было зимы',
+        'Что такое Новый год?'
+    ];
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     function read(key) {
@@ -170,8 +177,16 @@
         var mascotTop = null;
         var mascotBottom = null;
         var mascotLids = null;
+        var mascotMouth = null;
+        var mascotJaw = null;
+        var mascotSongEl = null;
         var mascotStart = 0;
         var mascotResizeBound = false;
+        var mascotSinging = false;
+        var mascotSingStart = 0;
+        var mascotSingDur = 0;
+        var mascotNextSing = 0;
+        var mascotSongIdx = -1;
         var isEditor = /(?:^|\/)(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|presentationeditor/i.test(window.location.pathname || '');
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
@@ -792,6 +807,31 @@
                     mascotTop = document.getElementById('xin-mascot-top');
                     mascotBottom = document.getElementById('xin-mascot-bottom');
                     mascotLids = document.getElementById('xin-mascot-lids');
+                    mascotMouth = document.getElementById('xin-mascot-mouth');
+                    mascotJaw = document.getElementById('xin-mascot-jaw');
+                    mascotSinging = false;
+                    mascotSingStart = 0;
+                    mascotSingDur = 0;
+                    mascotNextSing = 0;
+                    mascotSongIdx = -1;
+                    var songEl = document.createElement('div');
+                    songEl.id = 'xin-mascot-song';
+                    songEl.setAttribute('aria-hidden', 'true');
+                    wrap.appendChild(songEl);
+                    mascotSongEl = songEl;
+                    var glyphs = ['♪', '♫', '♪', '♫'];
+                    var noteDx = ['-18px', '16px', '-8px', '22px'];
+                    for (var ni = 0; ni < glyphs.length; ni++) {
+                        var note = document.createElement('span');
+                        note.className = 'xin-note';
+                        note.setAttribute('aria-hidden', 'true');
+                        note.textContent = glyphs[ni];
+                        note.style.left = (40 + ni * 4) + '%';
+                        note.style.top = (43 - ni * 3) + '%';
+                        note.style.setProperty('--dx', noteDx[ni]);
+                        note.style.animationDelay = (ni * 0.33) + 's';
+                        wrap.appendChild(note);
+                    }
                     mascotStart = 0;
                     positionMascot();
                 })
@@ -815,6 +855,42 @@
             mascotBottom.setAttribute('transform', 'rotate(' + aBottom.toFixed(2) + ' 850 1662)');
             var ph = ((t % 3.0) + 3.0) % 3.0;
             mascotLids.setAttribute('opacity', (ph > 1.35 && ph < 1.55) ? '1' : '0');
+
+            if (!mascotNextSing) {
+                mascotNextSing = time + 7000 + Math.random() * 5000;
+            }
+            if (!mascotSinging && time >= mascotNextSing) {
+                mascotSinging = true;
+                mascotSingStart = time;
+                mascotSingDur = 5200 + Math.random() * 2000;
+                if (MASCOT_SONGS.length) {
+                    var idx = Math.floor(Math.random() * MASCOT_SONGS.length);
+                    if (idx === mascotSongIdx && MASCOT_SONGS.length > 1) {
+                        idx = (idx + 1) % MASCOT_SONGS.length;
+                    }
+                    mascotSongIdx = idx;
+                    if (mascotSongEl) mascotSongEl.textContent = '♪ ' + MASCOT_SONGS[idx];
+                }
+                if (mascotWrap) mascotWrap.classList.add('xin-singing');
+                if (mascotMouth) mascotMouth.setAttribute('opacity', '1');
+            }
+            if (mascotSinging) {
+                if (mascotJaw) {
+                    var st = (time - mascotSingStart) / 1000;
+                    var pulse = 0.5 + 0.5 * Math.sin(st * Math.PI * 2 * 4.4);
+                    var amp = 0.78 + 0.22 * Math.sin(st * 2.1 + 0.4);
+                    var sy = 0.24 + 0.76 * Math.pow(pulse, 1.35) * amp;
+                    mascotJaw.setAttribute('transform',
+                        'matrix(1 0 0 ' + sy.toFixed(3) + ' 0 ' + (1098 * (1 - sy)).toFixed(1) + ')');
+                }
+                if (time - mascotSingStart >= mascotSingDur) {
+                    mascotSinging = false;
+                    mascotNextSing = time + 25000 + Math.random() * 20000;
+                    if (mascotWrap) mascotWrap.classList.remove('xin-singing');
+                    if (mascotMouth) mascotMouth.setAttribute('opacity', '0');
+                    if (mascotJaw) mascotJaw.setAttribute('transform', '');
+                }
+            }
         }
         function buildAuthWish() {
             if (authWish) return;
@@ -865,7 +941,15 @@
             mascotTop = null;
             mascotBottom = null;
             mascotLids = null;
+            mascotMouth = null;
+            mascotJaw = null;
+            mascotSongEl = null;
             mascotStart = 0;
+            mascotSinging = false;
+            mascotSingStart = 0;
+            mascotSingDur = 0;
+            mascotNextSing = 0;
+            mascotSongIdx = -1;
             var extra = ['xin-auth-field', 'xin-auth-rabbit', 'xin-auth-prints', 'xin-mascot-wrap', 'xin-mascot-string'];
             for (var i = 0; i < extra.length; i++) {
                 var el = document.getElementById(extra[i]);

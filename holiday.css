@@ -501,6 +501,52 @@ html.xin-light #xin-auth-rabbit svg [stroke="#b98a99"] {
   stroke-width: 2;
   stroke-linecap: round;
 }
+#xin-mascot-song {
+  position: absolute;
+  left: 50%;
+  top: -38px;
+  transform: translateX(-50%) translateY(6px) scale(.96);
+  padding: 5px 11px;
+  border-radius: 14px;
+  background: rgba(255, 252, 240, .96);
+  border: 1px solid rgba(205, 165, 85, .65);
+  box-shadow: 0 3px 10px rgba(40, 30, 0, .18);
+  color: #8a4f00;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s ease, transform .25s ease;
+  z-index: 2;
+}
+#xin-mascot-wrap.xin-singing #xin-mascot-song {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+#xin-mascot-wrap .xin-note {
+  position: absolute;
+  left: 44%;
+  top: 46%;
+  font-family: "Segoe UI Symbol", "Segoe UI", Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e2a21f;
+  text-shadow: 0 1px 2px rgba(80, 50, 0, .25);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+#xin-mascot-wrap.xin-singing .xin-note {
+  animation: xin-note-rise 2.6s ease-out infinite;
+}
+@keyframes xin-note-rise {
+  0% { transform: translate(0, 0) rotate(-8deg) scale(.75); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--dx, 18px), -68px) rotate(12deg) scale(1.1); opacity: 0; }
+}
 
 /* --- disabled state --- */
 html.xin-off #xin-snow,
