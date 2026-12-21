@@ -323,37 +323,120 @@
 
         // Editor pages can be reached by a route our path checks do not know
         // (for example an editor iframe embedded into the Workspace Documents
-        // module). Hide only the tree and the toggle there; the Files list
-        // itself must keep them.
+        // module). The decorations are one global overlay injected into the
+        // page, so to keep them out of an editor/access window we remove the
+        // tree and the toggle from the DOM while that window is open and
+        // rebuild them when it closes (not just display:none).
         var editorContext = false;
+        var editorFrames = [];
+        var decorationPoints = [];
+        function hasVisibleShareDialog(doc) {
+            try {
+                if (!doc || !doc.body) return false;
+                var xp = ".//text()[contains(., 'Настройки совместного доступа')]";
+                var found = doc.evaluate(xp, doc.body, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+                for (var i = 0; i < found.snapshotLength; i++) {
+                    var node = found.snapshotItem(i);
+                    var el = node.parentElement || node.parentNode;
+                    if (el && el.getClientRects && el.getClientRects().length) return true;
+                }
+                var dialogs = doc.querySelectorAll('[role="dialog"], [class*="modal"], [class*="dialog"]');
+                for (var j = 0; j < dialogs.length; j++) {
+                    if (dialogs[j].getClientRects().length &&
+                        (dialogs[j].textContent || '').indexOf('Настройки совместного доступа') !== -1) return true;
+                }
+            } catch (e) { /* ignore */ }
+            return false;
+        }
+        function isEditorDocument(doc) {
+            try {
+                if (!doc || !doc.body) return false;
+                if (doc.body.getAttribute('role') === 'application' && doc.getElementById('viewport')) return true;
+                if (doc.getElementById('viewport') &&
+                    doc.querySelector('#sktoolbar, .skformula, #loading-mask')) return true;
+                return hasVisibleShareDialog(doc);
+            } catch (e) { return false; }
+        }
+        function currentDecorationPoints() {
+            var pts = [];
+            var treeEl = tree || document.getElementById('xin-tree');
+            if (treeEl) {
+                var tr = treeEl.getBoundingClientRect();
+                if (tr.width > 0 && tr.height > 0) pts.push([tr.left + tr.width / 2, tr.top + tr.height / 2]);
+            }
+            var toggles = document.querySelectorAll('#xin-toggle, #xin-top-toggle');
+            for (var i = 0; i < toggles.length; i++) {
+                var gr = toggles[i].getBoundingClientRect();
+                if (gr.width > 0 && gr.height > 0) pts.push([gr.left + gr.width / 2, gr.top + gr.height / 2]);
+            }
+            if (pts.length) decorationPoints = pts;
+            return pts.length ? pts : decorationPoints;
+        }
         function detectEditorContext() {
             try {
-                if (document.body && document.body.getAttribute('role') === 'application' &&
-                    document.getElementById('viewport')) return true;
-                if (document.getElementById('viewport') &&
-                    document.querySelector('#sktoolbar, .skformula, #loading-mask')) return true;
+                if (isEditorDocument(document)) return true;
                 var frames = document.querySelectorAll('iframe');
+                var pts = currentDecorationPoints();
                 for (var i = 0; i < frames.length; i++) {
                     var fr = frames[i];
                     var r = fr.getBoundingClientRect();
                     if (!fr.getClientRects().length || r.width < 300 || r.height < 200) continue;
                     if (r.bottom <= 0 || r.right <= 0 || r.top >= window.innerHeight || r.left >= window.innerWidth) continue;
                     var src = fr.getAttribute('src') || '';
-                    if (/(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|documenteditor|presentationeditor/i.test(src)) return true;
+                    if (/(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|documenteditor|presentationeditor/i.test(src)) {
+                        if (editorFrames.indexOf(fr) === -1) editorFrames.push(fr);
+                        return true;
+                    }
                     try {
                         var d = fr.contentDocument || (fr.contentWindow && fr.contentWindow.document);
-                        if (d && d.body && d.body.getAttribute('role') === 'application' && d.getElementById('viewport')) return true;
+                        if (isEditorDocument(d)) {
+                            if (editorFrames.indexOf(fr) === -1) editorFrames.push(fr);
+                            return true;
+                        }
                     } catch (e) { /* cross-origin iframe */ }
+                    if (pts.length && r.width * r.height > window.innerWidth * window.innerHeight * 0.25) {
+                        for (var p = 0; p < pts.length; p++) {
+                            var pt = pts[p];
+                            if (pt[0] >= r.left && pt[0] <= r.right && pt[1] >= r.top && pt[1] <= r.bottom) {
+                                if (editorFrames.indexOf(fr) === -1) editorFrames.push(fr);
+                                return true;
+                            }
+                        }
+                    }
+                }
+                for (var fi = 0; fi < editorFrames.length; fi++) {
+                    var ef = editorFrames[fi];
+                    if (ef && ef.isConnected && ef.getClientRects().length && ef.getBoundingClientRect().width >= 300) return true;
                 }
             } catch (e) { /* ignore */ }
             return false;
         }
+        function removeTreeAndToggles() {
+            if (tree && tree.parentNode) tree.parentNode.removeChild(tree);
+            tree = null;
+            var t = document.getElementById('xin-tree');
+            if (t && t.parentNode) t.parentNode.removeChild(t);
+            var ids = ['xin-toggle', 'xin-top-toggle'];
+            for (var i = 0; i < ids.length; i++) {
+                var el = document.getElementById(ids[i]);
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+            }
+        }
         function syncEditorMode() {
             var active = detectEditorContext();
-            if (active === editorContext) return;
-            editorContext = active;
-            if (document.documentElement) {
-                document.documentElement.classList.toggle('xin-editor-mode', active);
+            if (active) {
+                editorContext = true;
+                removeTreeAndToggles();
+                return;
+            }
+            if (editorContext) {
+                editorContext = false;
+                editorFrames = [];
+                decorationPoints = [];
+                if (enabled && !isEditor && !isDocSpace && seasonInfo()) {
+                    buildTree();
+                    buildToggle();
+                }
             }
         }
         syncEditorMode();
@@ -1179,7 +1262,7 @@
         function ensureDecoration() {
             if (!enabled) return;
             buildGarland();
-            if (!isEditor && !isDocSpace) buildTree();
+            if (!isEditor && !isDocSpace && !editorContext) buildTree();
             if (isAuth) {
                 buildAuthWish();
                 buildAuthField();
@@ -1427,7 +1510,7 @@
             if (document.getElementById('xin-top-toggle') || document.getElementById('xin-toggle')) return;
             // In the document editor pages there is no portal top bar and the
             // floating button would sit on top of the editor UI: skip it there.
-            if (isEditor || isDocSpace) return;
+            if (isEditor || isDocSpace || editorContext) return;
             // Prefer the portal's own top bar. Pages may contain several
             // .studio-top-panel nodes (stubs for other layouts), so pick the one
             // that is actually rendered and insert next to its native items.
@@ -1507,7 +1590,7 @@
             ensureDecoration();
             // One greeting per phase per browser: "eve" before New Year, "ny" after.
             var gid = season.id + ':' + season.phase;
-            if (!isEditor && !isDocSpace && read(GREET_KEY) !== gid) {
+            if (!isEditor && !isDocSpace && !editorContext && read(GREET_KEY) !== gid) {
                 write(GREET_KEY, gid);
                 showGreeting();
             }
