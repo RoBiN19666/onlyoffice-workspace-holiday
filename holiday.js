@@ -261,14 +261,14 @@
         var mascotReactDur = 0;
         var mascotReactIdx = -1;
         var isEditor = /(?:^|\/)(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|presentationeditor/i.test(window.location.pathname || '');
-        // The "DocSpace" area is not the portal: it is either the separate
-        // DocSpace SPA (its nginx config includes the same onlyoffice-*.conf,
-        // so holiday.js lands there too) or the Workspace Files module
-        // (/Products/Files/..., where the editor preview and the "Настройки
-        // совместного доступа" window live). The SPA is detected by #root and
-        // its routes; the Files module by its path. Keep the tree, the toggle
-        // and the greeting out of both.
-        var isDocSpace = /^\/(?:Products\/(?:Files|DocSpace)|rooms|files|doceditor|management|login|confirm|wizard|sdk|docspace)(?:\/|$)/i.test(window.location.pathname || '') ||
+        // DocSpace is a separate SPA. Its nginx config includes the same
+        // onlyoffice-*.conf files, so holiday.js also lands there. Detect it by
+        // its SPA root (the portal has no #root) and by its own routes, and
+        // keep the tree, the toggle and the greeting out of that UI.
+        // Workspace pages (/Products/Files/..., including the Documents module
+        // and the "Настройки совместного доступа" window) are NOT DocSpace and
+        // must keep the tree and the top-bar snowflake button.
+        var isDocSpace = /^\/(?:rooms|files|doceditor|management|login|confirm|wizard|sdk|docspace)(?:\/|$)/i.test(window.location.pathname || '') ||
             /docspace/i.test(window.location.hostname || '') ||
             (!!document.getElementById('root') && !document.querySelector('.studio-top-panel, .studio-container, #studioPageContent'));
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
