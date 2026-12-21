@@ -127,7 +127,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=41';
+                css.href = '/holiday/holiday.css?v=42';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -780,7 +780,7 @@
                 mascotResizeBound = true;
             }
             positionMascot();
-            window.fetch('/holiday/mascot.svg?v=41', { credentials: 'same-origin' })
+            window.fetch('/holiday/mascot.svg?v=42', { credentials: 'same-origin' })
                 .then(function (r) {
                     if (!r.ok) throw new Error('mascot');
                     return r.text();
