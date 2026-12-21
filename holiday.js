@@ -13,6 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
+    window.__xinNYBuild = 'v52';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -345,12 +346,16 @@
                     if (dialogs[j].getClientRects().length &&
                         (dialogs[j].textContent || '').indexOf('Настройки совместного доступа') !== -1) return true;
                 }
+                // Fallback for split markup: innerText only returns rendered text.
+                var visibleText = (doc.body.innerText || '').replace(/\s+/g, ' ');
+                if (visibleText.indexOf('Настройки совместного доступа') !== -1) return true;
             } catch (e) { /* ignore */ }
             return false;
         }
         function isEditorDocument(doc) {
             try {
                 if (!doc || !doc.body) return false;
+                if (/ONLYOFFICE\s+(?:Document|Spreadsheet|Presentation)\s+Editor/i.test(doc.title || '')) return true;
                 if (doc.body.getAttribute('role') === 'application' && doc.getElementById('viewport')) return true;
                 if (doc.getElementById('viewport') &&
                     doc.querySelector('#sktoolbar, .skformula, #loading-mask')) return true;
