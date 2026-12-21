@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v54';
+    window.__xinNYBuild = 'v55';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -454,51 +454,177 @@
         var snowCanvas = null;
         var snowCtx = null;
         var flakes = [];
+        var snowSprites = [];
+        var snowSpritesLight = null;
         var snowRaf = 0;
         var snowLast = 0;
 
         // ------------------------------------------------------------- snow
         function sizeSnow() {
             if (!snowCanvas) return;
-            // half-resolution backing store: the browser upscales it, which is
-            // invisible for soft snowflakes but much cheaper for the GPU
-            snowCanvas.width = Math.max(1, Math.floor(window.innerWidth * 0.55));
-            snowCanvas.height = Math.max(1, Math.floor(window.innerHeight * 0.55));
+            // slightly below full resolution: enough to keep small snowflake
+            // arms readable, still cheaper to composite than a full-size canvas
+            snowCanvas.width = Math.max(1, Math.floor(window.innerWidth * 0.7));
+            snowCanvas.height = Math.max(1, Math.floor(window.innerHeight * 0.7));
+        }
+        function buildSnowSprites() {
+            var color = light ? '#547eb6' : '#ffffff';
+            var S = 64;
+            var R = 30;
+            var rays = function (c, count, draw) {
+                for (var a = 0; a < count; a++) {
+                    c.save();
+                    c.rotate(a * Math.PI * 2 / count);
+                    draw(c);
+                    c.restore();
+                }
+            };
+            var defs = [
+                // classic six-arm snowflake with two pairs of twigs
+                function (c) {
+                    c.lineWidth = 3.4;
+                    rays(c, 6, function (x) {
+                        x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R); x.stroke();
+                        x.beginPath();
+                        x.moveTo(0, -R * 0.52); x.lineTo(R * 0.30, -R * 0.78);
+                        x.moveTo(0, -R * 0.52); x.lineTo(-R * 0.30, -R * 0.78);
+                        x.stroke();
+                        x.beginPath();
+                        x.moveTo(0, -R * 0.78); x.lineTo(R * 0.17, -R * 0.96);
+                        x.moveTo(0, -R * 0.78); x.lineTo(-R * 0.17, -R * 0.96);
+                        x.stroke();
+                    });
+                },
+                // slender six rays with diamond tips
+                function (c) {
+                    c.lineWidth = 2.8;
+                    rays(c, 6, function (x) {
+                        x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R); x.stroke();
+                        x.beginPath();
+                        x.moveTo(0, -R * 0.92);
+                        x.lineTo(R * 0.13, -R * 0.78);
+                        x.lineTo(0, -R * 0.64);
+                        x.lineTo(-R * 0.13, -R * 0.78);
+                        x.closePath(); x.fill();
+                    });
+                    c.beginPath(); c.arc(0, 0, R * 0.13, 0, Math.PI * 2); c.fill();
+                },
+                // hexagonal plate with a small twig on each arm
+                function (c) {
+                    c.lineWidth = 3.0;
+                    c.beginPath();
+                    for (var k = 0; k < 6; k++) {
+                        var a = k * Math.PI / 3 - Math.PI / 2;
+                        var px = Math.cos(a) * R * 0.34;
+                        var py = Math.sin(a) * R * 0.34;
+                        if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+                    }
+                    c.closePath(); c.stroke();
+                    rays(c, 6, function (x) {
+                        x.beginPath(); x.moveTo(0, -R * 0.34); x.lineTo(0, -R); x.stroke();
+                        x.beginPath();
+                        x.moveTo(0, -R * 0.68); x.lineTo(R * 0.20, -R * 0.84);
+                        x.moveTo(0, -R * 0.68); x.lineTo(-R * 0.20, -R * 0.84);
+                        x.stroke();
+                    });
+                    c.beginPath(); c.arc(0, 0, R * 0.10, 0, Math.PI * 2); c.fill();
+                },
+                // six rays with three little round tips
+                function (c) {
+                    c.lineWidth = 2.6;
+                    rays(c, 6, function (x) {
+                        x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R * 0.9); x.stroke();
+                        x.beginPath();
+                        x.moveTo(0, -R * 0.5); x.lineTo(R * 0.26, -R * 0.72);
+                        x.moveTo(0, -R * 0.5); x.lineTo(-R * 0.26, -R * 0.72);
+                        x.stroke();
+                        x.beginPath(); x.arc(0, -R * 0.92, R * 0.075, 0, Math.PI * 2); x.fill();
+                        x.beginPath(); x.arc(R * 0.26, -R * 0.72, R * 0.06, 0, Math.PI * 2); x.fill();
+                        x.beginPath(); x.arc(-R * 0.26, -R * 0.72, R * 0.06, 0, Math.PI * 2); x.fill();
+                    });
+                    c.beginPath(); c.arc(0, 0, R * 0.12, 0, Math.PI * 2); c.fill();
+                },
+                // eight-point star, for a little variety in the snowfall
+                function (c) {
+                    c.lineWidth = 2.8;
+                    rays(c, 8, function (x) {
+                        x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R * 0.86); x.stroke();
+                        x.beginPath();
+                        x.moveTo(0, -R * 0.45); x.lineTo(R * 0.18, -R * 0.62);
+                        x.moveTo(0, -R * 0.45); x.lineTo(-R * 0.18, -R * 0.62);
+                        x.stroke();
+                    });
+                    c.beginPath(); c.arc(0, 0, R * 0.12, 0, Math.PI * 2); c.fill();
+                }
+            ];
+            var built = [];
+            for (var d = 0; d < defs.length; d++) {
+                var cv = document.createElement('canvas');
+                cv.width = S;
+                cv.height = S;
+                var cx = cv.getContext('2d');
+                cx.clearRect(0, 0, S, S);
+                cx.save();
+                cx.translate(S / 2, S / 2);
+                cx.strokeStyle = color;
+                cx.fillStyle = color;
+                cx.lineCap = 'round';
+                cx.lineJoin = 'round';
+                defs[d](cx);
+                cx.restore();
+                built.push(cv);
+            }
+            snowSprites = built;
+            snowSpritesLight = light;
         }
         function makeFlakes() {
+            if (snowSpritesLight !== light || !snowSprites.length) buildSnowSprites();
             var cw = snowCanvas ? snowCanvas.width : window.innerWidth;
             var ch = snowCanvas ? snowCanvas.height : window.innerHeight;
-            var count = Math.max(10, Math.min(20, Math.floor(cw / 40)));
+            var count = Math.max(18, Math.min(32, Math.floor(cw / 42)));
             flakes = [];
             for (var i = 0; i < count; i++) {
+                var size = (light ? 2.1 : 2.0) + Math.random() * 2.4;
+                var shape = Math.floor(Math.random() * snowSprites.length);
+                // keep the smallest flakes as classic six-arm shapes so they
+                // do not collapse into featureless specks
+                if (size < 2.8) shape = Math.floor(Math.random() * 3);
                 flakes.push({
                     x: Math.random() * cw,
                     y: Math.random() * ch,
-                    r: (light ? 1.15 : 1) * (1 + Math.random() * 2.2) * 0.55,
-                    s: 0.3 + Math.random() * 0.8,
+                    size: size,
+                    s: 0.25 + Math.random() * 0.75,
                     drift: (Math.random() - 0.5) * 0.2,
-                    alpha: light ? 0.5 + Math.random() * 0.4 : 0.35 + Math.random() * 0.5,
-                    phase: Math.random() * Math.PI * 2
+                    alpha: light ? 0.55 + Math.random() * 0.35 : 0.45 + Math.random() * 0.45,
+                    phase: Math.random() * Math.PI * 2,
+                    shape: shape,
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (0.002 + Math.random() * 0.006) * (Math.random() < 0.5 ? -1 : 1)
                 });
             }
         }
         function drawSnow(time) {
             if (!snowCtx || !snowCanvas) return;
+            if (snowSpritesLight !== light || !snowSprites.length) buildSnowSprites();
             var w = snowCanvas.width;
             var h = snowCanvas.height;
             snowCtx.clearRect(0, 0, w, h);
-            snowCtx.fillStyle = light ? 'rgba(84, 126, 182, 0.95)' : '#ffffff';
             for (var i = 0; i < flakes.length; i++) {
                 var f = flakes[i];
                 f.y += f.s;
                 f.x += Math.sin(time * 0.0006 + f.phase) * 0.35 + f.drift;
-                if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
-                if (f.x < -6) f.x = w + 4;
-                if (f.x > w + 6) f.x = -4;
+                f.rot += f.rotSpeed;
+                if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+                if (f.x < -8) f.x = w + 4;
+                if (f.x > w + 8) f.x = -4;
                 snowCtx.globalAlpha = f.alpha;
-                snowCtx.beginPath();
-                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fill();
+                var sprite = snowSprites[f.shape % snowSprites.length];
+                var d = f.size * (64 / 30);
+                snowCtx.save();
+                snowCtx.translate(f.x, f.y);
+                snowCtx.rotate(f.rot);
+                snowCtx.drawImage(sprite, -d / 2, -d / 2, d, d);
+                snowCtx.restore();
             }
             snowCtx.globalAlpha = 1;
         }
