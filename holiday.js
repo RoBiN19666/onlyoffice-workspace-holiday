@@ -252,6 +252,16 @@
         var mascotReactDur = 0;
         var mascotReactIdx = -1;
         var isEditor = /(?:^|\/)(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|presentationeditor/i.test(window.location.pathname || '');
+        // The "DocSpace" area is not the portal: it is either the separate
+        // DocSpace SPA (its nginx config includes the same onlyoffice-*.conf,
+        // so holiday.js lands there too) or the Workspace Files module
+        // (/Products/Files/..., where the editor preview and the "Настройки
+        // совместного доступа" window live). The SPA is detected by #root and
+        // its routes; the Files module by its path. Keep the tree, the toggle
+        // and the greeting out of both.
+        var isDocSpace = /^\/(?:Products\/(?:Files|DocSpace)|rooms|files|doceditor|management|login|confirm|wizard|sdk|docspace)(?:\/|$)/i.test(window.location.pathname || '') ||
+            /docspace/i.test(window.location.hostname || '') ||
+            (!!document.getElementById('root') && !document.querySelector('.studio-top-panel, .studio-container, #studioPageContent'));
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
             document.documentElement.classList.add('xin-auth');
@@ -1122,7 +1132,7 @@
         function ensureDecoration() {
             if (!enabled) return;
             buildGarland();
-            if (!isEditor) buildTree();
+            if (!isEditor && !isDocSpace) buildTree();
             if (isAuth) {
                 buildAuthWish();
                 buildAuthField();
@@ -1370,7 +1380,7 @@
             if (document.getElementById('xin-top-toggle') || document.getElementById('xin-toggle')) return;
             // In the document editor pages there is no portal top bar and the
             // floating button would sit on top of the editor UI: skip it there.
-            if (isEditor) return;
+            if (isEditor || isDocSpace) return;
             // Prefer the portal's own top bar. Pages may contain several
             // .studio-top-panel nodes (stubs for other layouts), so pick the one
             // that is actually rendered and insert next to its native items.
@@ -1450,7 +1460,7 @@
             ensureDecoration();
             // One greeting per phase per browser: "eve" before New Year, "ny" after.
             var gid = season.id + ':' + season.phase;
-            if (!isEditor && read(GREET_KEY) !== gid) {
+            if (!isEditor && !isDocSpace && read(GREET_KEY) !== gid) {
                 write(GREET_KEY, gid);
                 showGreeting();
             }
