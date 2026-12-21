@@ -127,7 +127,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=40';
+                css.href = '/holiday/holiday.css?v=41';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -733,8 +733,10 @@
                 // floats above the branch and swings from that point
                 left = tr.right + 14;
                 anchorY = tr.top - Math.max(12, tr.height * 0.04);
-                bx = tr.left + tr.width * 0.74;
-                by = tr.top + tr.height * 0.12;
+                // a point inside the upper right branch of our tree SVG
+                // (viewBox 200x280: point 120,100)
+                bx = tr.left + tr.width * (120 / 200);
+                by = tr.top + tr.height * (100 / 280);
             } else {
                 left = W * 0.18;
                 anchorY = H * 0.28;
@@ -778,7 +780,7 @@
                 mascotResizeBound = true;
             }
             positionMascot();
-            window.fetch('/holiday/mascot.svg?v=40', { credentials: 'same-origin' })
+            window.fetch('/holiday/mascot.svg?v=41', { credentials: 'same-origin' })
                 .then(function (r) {
                     if (!r.ok) throw new Error('mascot');
                     return r.text();
