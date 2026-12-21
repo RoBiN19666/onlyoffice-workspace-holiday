@@ -127,7 +127,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=39';
+                css.href = '/holiday/holiday.css?v=40';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -727,27 +727,30 @@
             var mh = mw * 2433 / 1660;
             var treeEl = document.getElementById('xin-tree');
             var tr = treeEl ? treeEl.getBoundingClientRect() : null;
-            var left, pivotY, bx, by;
+            var left, anchorY, bx, by;
             if (tr && tr.width > 0 && tr.height > 0) {
+                // the string is tied to the bottom tip of the kite: the kite
+                // floats above the branch and swings from that point
                 left = tr.right + 14;
-                pivotY = tr.top + tr.height * 0.10;
-                bx = tr.left + tr.width * 0.70;
-                by = tr.top + tr.height * 0.05;
+                anchorY = tr.top - Math.max(12, tr.height * 0.04);
+                bx = tr.left + tr.width * 0.74;
+                by = tr.top + tr.height * 0.12;
             } else {
                 left = W * 0.18;
-                pivotY = H * 0.28;
+                anchorY = H * 0.28;
                 bx = left - 70;
-                by = pivotY - 40;
+                by = anchorY - 40;
             }
             if (left + mw > W - 8) left = Math.max(8, W - mw - 8);
             if (left < 8) left = 8;
-            var top = pivotY - mh * (402 / 2433);
+            // local y of the bottom tip of the kite (the string attachment)
+            var top = anchorY - mw * (1662 / 1660);
             mascotWrap.style.width = mw + 'px';
             mascotWrap.style.left = Math.round(left) + 'px';
             mascotWrap.style.top = Math.round(top) + 'px';
             if (mascotString) {
-                var px = left + mw * (827 / 1660);
-                var py = top + mh * (402 / 2433);
+                var px = left + mw * (850 / 1660);
+                var py = anchorY;
                 mascotString.setAttribute('d',
                     'M' + bx.toFixed(1) + ' ' + by.toFixed(1) +
                     ' Q' + ((bx + px) / 2).toFixed(1) + ' ' + (((by + py) / 2) + 8).toFixed(1) +
@@ -775,7 +778,7 @@
                 mascotResizeBound = true;
             }
             positionMascot();
-            window.fetch('/holiday/mascot.svg?v=39', { credentials: 'same-origin' })
+            window.fetch('/holiday/mascot.svg?v=40', { credentials: 'same-origin' })
                 .then(function (r) {
                     if (!r.ok) throw new Error('mascot');
                     return r.text();
@@ -805,7 +808,7 @@
             var aBody = 4.6 * Math.sin(w * t) + 1.1 * Math.sin(2 * w * t + 0.6);
             var aTop = 7.5 * Math.sin(w * t + 0.5) + 2.0 * Math.sin(2 * w * t + 1.2);
             var aBottom = 9.5 * Math.sin(w * t - 0.5) + 2.6 * Math.sin(2 * w * t + 0.2);
-            mascotBody.setAttribute('transform', 'rotate(' + aBody.toFixed(2) + ' 827 402)');
+            mascotBody.setAttribute('transform', 'rotate(' + aBody.toFixed(2) + ' 850 1662)');
             mascotTop.setAttribute('transform', 'rotate(' + aTop.toFixed(2) + ' 827 392)');
             mascotBottom.setAttribute('transform', 'rotate(' + aBottom.toFixed(2) + ' 850 1662)');
             var ph = ((t % 3.0) + 3.0) % 3.0;
