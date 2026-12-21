@@ -476,7 +476,10 @@ html.xin-light #xin-auth-rabbit svg [stroke="#b98a99"] {
 /* --- kite mascot hanging from the tree on the login page --- */
 #xin-mascot-wrap {
   position: fixed;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   z-index: 2147480850;
 }
 #xin-mascot-wrap > svg {
@@ -524,7 +527,8 @@ html.xin-light #xin-auth-rabbit svg [stroke="#b98a99"] {
   transition: opacity .25s ease, transform .25s ease;
   z-index: 2;
 }
-#xin-mascot-wrap.xin-singing #xin-mascot-song {
+#xin-mascot-wrap.xin-singing #xin-mascot-song,
+#xin-mascot-wrap.xin-reacting #xin-mascot-song {
   opacity: 1;
   transform: translateX(-50%) translateY(0) scale(1);
 }
