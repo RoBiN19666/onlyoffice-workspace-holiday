@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v52';
+    window.__xinNYBuild = 'v53';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -272,6 +272,9 @@
         var isDocSpace = /^\/(?:rooms|files|doceditor|management|login|confirm|wizard|sdk|docspace)(?:\/|$)/i.test(window.location.pathname || '') ||
             /docspace/i.test(window.location.hostname || '') ||
             (!!document.getElementById('root') && !document.querySelector('.studio-top-panel, .studio-container, #studioPageContent'));
+        // The Workspace "Access" window is a separate page (/Products/Files/Share.aspx),
+        // not an overlay of the editor. Keep the tree and the toggle out of it.
+        var isShareWindow = /^\/Products\/Files\/Share\.aspx(?:\/|$)/i.test(window.location.pathname || '');
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
             document.documentElement.classList.add('xin-auth');
@@ -438,7 +441,7 @@
                 editorContext = false;
                 editorFrames = [];
                 decorationPoints = [];
-                if (enabled && !isEditor && !isDocSpace && seasonInfo()) {
+                if (enabled && !isEditor && !isDocSpace && !isShareWindow && seasonInfo()) {
                     buildTree();
                     buildToggle();
                 }
@@ -1267,7 +1270,7 @@
         function ensureDecoration() {
             if (!enabled) return;
             buildGarland();
-            if (!isEditor && !isDocSpace && !editorContext) buildTree();
+            if (!isEditor && !isDocSpace && !isShareWindow && !editorContext) buildTree();
             if (isAuth) {
                 buildAuthWish();
                 buildAuthField();
@@ -1515,7 +1518,7 @@
             if (document.getElementById('xin-top-toggle') || document.getElementById('xin-toggle')) return;
             // In the document editor pages there is no portal top bar and the
             // floating button would sit on top of the editor UI: skip it there.
-            if (isEditor || isDocSpace || editorContext) return;
+            if (isEditor || isDocSpace || isShareWindow || editorContext) return;
             // Prefer the portal's own top bar. Pages may contain several
             // .studio-top-panel nodes (stubs for other layouts), so pick the one
             // that is actually rendered and insert next to its native items.
@@ -1595,7 +1598,7 @@
             ensureDecoration();
             // One greeting per phase per browser: "eve" before New Year, "ny" after.
             var gid = season.id + ':' + season.phase;
-            if (!isEditor && !isDocSpace && !editorContext && read(GREET_KEY) !== gid) {
+            if (!isEditor && !isDocSpace && !isShareWindow && !editorContext && read(GREET_KEY) !== gid) {
                 write(GREET_KEY, gid);
                 showGreeting();
             }
