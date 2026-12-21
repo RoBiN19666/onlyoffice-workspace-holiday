@@ -127,7 +127,7 @@
                 var css = document.createElement('link');
                 css.id = 'xin-css';
                 css.rel = 'stylesheet';
-                css.href = '/holiday/holiday.css?v=38';
+                css.href = '/holiday/holiday.css?v=39';
                 (document.head || document.documentElement).appendChild(css);
             }
         } catch (e) { /* styling is best-effort */ }
@@ -164,6 +164,14 @@
         var fxRaf = 0;
         var fxLast = 0;
         var prints = [];
+        var mascotWrap = null;
+        var mascotString = null;
+        var mascotBody = null;
+        var mascotTop = null;
+        var mascotBottom = null;
+        var mascotLids = null;
+        var mascotStart = 0;
+        var mascotResizeBound = false;
         var isEditor = /(?:^|\/)(?:ds-vpath|web-apps)\/|doceditor|spreadsheeteditor|presentationeditor/i.test(window.location.pathname || '');
         var isAuth = /Auth\.aspx/i.test(window.location.pathname || '');
         if (isAuth && document.documentElement) {
@@ -275,6 +283,7 @@
             }
             snowLast = time;
             drawSnow(time);
+            if (mascotBody) tickMascot(time);
             snowRaf = window.requestAnimationFrame(snowTick);
         }
         function startSnow() {
@@ -710,6 +719,98 @@
             document.body.appendChild(runner);
             startRabbit(runner, hop);
         }
+        function positionMascot() {
+            if (!mascotWrap || !mascotWrap.isConnected) return;
+            var W = window.innerWidth || 1200;
+            var H = window.innerHeight || 800;
+            var mw = Math.max(84, Math.min(140, Math.round(W * 0.082)));
+            var mh = mw * 2433 / 1660;
+            var treeEl = document.getElementById('xin-tree');
+            var tr = treeEl ? treeEl.getBoundingClientRect() : null;
+            var left, pivotY, bx, by;
+            if (tr && tr.width > 0 && tr.height > 0) {
+                left = tr.right + 14;
+                pivotY = tr.top + tr.height * 0.10;
+                bx = tr.left + tr.width * 0.70;
+                by = tr.top + tr.height * 0.05;
+            } else {
+                left = W * 0.18;
+                pivotY = H * 0.28;
+                bx = left - 70;
+                by = pivotY - 40;
+            }
+            if (left + mw > W - 8) left = Math.max(8, W - mw - 8);
+            if (left < 8) left = 8;
+            var top = pivotY - mh * (402 / 2433);
+            mascotWrap.style.width = mw + 'px';
+            mascotWrap.style.left = Math.round(left) + 'px';
+            mascotWrap.style.top = Math.round(top) + 'px';
+            if (mascotString) {
+                var px = left + mw * (827 / 1660);
+                var py = top + mh * (402 / 2433);
+                mascotString.setAttribute('d',
+                    'M' + bx.toFixed(1) + ' ' + by.toFixed(1) +
+                    ' Q' + ((bx + px) / 2).toFixed(1) + ' ' + (((by + py) / 2) + 8).toFixed(1) +
+                    ' ' + px.toFixed(1) + ' ' + py.toFixed(1));
+            }
+        }
+        function buildAuthMascot() {
+            if (!isAuth || document.getElementById('xin-mascot-wrap') || !window.fetch) return;
+            var wrap = document.createElement('div');
+            wrap.id = 'xin-mascot-wrap';
+            wrap.setAttribute('aria-hidden', 'true');
+            var stringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            stringSvg.id = 'xin-mascot-string';
+            stringSvg.setAttribute('aria-hidden', 'true');
+            var stringPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            stringSvg.appendChild(stringPath);
+            document.body.appendChild(wrap);
+            document.body.appendChild(stringSvg);
+            mascotWrap = wrap;
+            mascotString = stringPath;
+            mascotBody = mascotTop = mascotBottom = mascotLids = null;
+            mascotStart = 0;
+            if (!mascotResizeBound) {
+                window.addEventListener('resize', positionMascot);
+                mascotResizeBound = true;
+            }
+            positionMascot();
+            window.fetch('/holiday/mascot.svg?v=39', { credentials: 'same-origin' })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('mascot');
+                    return r.text();
+                })
+                .then(function (text) {
+                    if (!wrap.isConnected) return;
+                    wrap.innerHTML = text;
+                    mascotBody = document.getElementById('xin-mascot-body');
+                    mascotTop = document.getElementById('xin-mascot-top');
+                    mascotBottom = document.getElementById('xin-mascot-bottom');
+                    mascotLids = document.getElementById('xin-mascot-lids');
+                    mascotStart = 0;
+                    positionMascot();
+                })
+                .catch(function () {
+                    if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                    if (stringSvg.parentNode) stringSvg.parentNode.removeChild(stringSvg);
+                    if (mascotWrap === wrap) mascotWrap = null;
+                    if (mascotString === stringPath) mascotString = null;
+                });
+        }
+        function tickMascot(time) {
+            if (!mascotBody || !mascotTop || !mascotBottom || !mascotLids || reduced) return;
+            if (!mascotStart) mascotStart = time;
+            var t = (time - mascotStart) / 1000;
+            var w = 2 * Math.PI / 3.0;
+            var aBody = 4.6 * Math.sin(w * t) + 1.1 * Math.sin(2 * w * t + 0.6);
+            var aTop = 7.5 * Math.sin(w * t + 0.5) + 2.0 * Math.sin(2 * w * t + 1.2);
+            var aBottom = 9.5 * Math.sin(w * t - 0.5) + 2.6 * Math.sin(2 * w * t + 0.2);
+            mascotBody.setAttribute('transform', 'rotate(' + aBody.toFixed(2) + ' 827 402)');
+            mascotTop.setAttribute('transform', 'rotate(' + aTop.toFixed(2) + ' 827 392)');
+            mascotBottom.setAttribute('transform', 'rotate(' + aBottom.toFixed(2) + ' 850 1662)');
+            var ph = ((t % 3.0) + 3.0) % 3.0;
+            mascotLids.setAttribute('opacity', (ph > 1.35 && ph < 1.55) ? '1' : '0');
+        }
         function buildAuthWish() {
             if (authWish) return;
             authWish = document.createElement('div');
@@ -733,6 +834,7 @@
                 buildAuthWish();
                 buildAuthField();
                 buildAuthRabbit();
+                buildAuthMascot();
             }
             if (!reduced) startSnow();
             startFx();
@@ -752,7 +854,14 @@
             tree = null;
             if (authWish && authWish.parentNode) authWish.parentNode.removeChild(authWish);
             authWish = null;
-            var extra = ['xin-auth-field', 'xin-auth-rabbit', 'xin-auth-prints'];
+            mascotWrap = null;
+            mascotString = null;
+            mascotBody = null;
+            mascotTop = null;
+            mascotBottom = null;
+            mascotLids = null;
+            mascotStart = 0;
+            var extra = ['xin-auth-field', 'xin-auth-rabbit', 'xin-auth-prints', 'xin-mascot-wrap', 'xin-mascot-string'];
             for (var i = 0; i < extra.length; i++) {
                 var el = document.getElementById(extra[i]);
                 if (el && el.parentNode) el.parentNode.removeChild(el);

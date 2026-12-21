@@ -19,6 +19,7 @@ echo "==> installing static files"
 install -d -m 755 "$WEB_DIR"
 install -m 644 "$(dirname "$0")/holiday.css" "$WEB_DIR/holiday.css"
 install -m 644 "$(dirname "$0")/holiday.js" "$WEB_DIR/holiday.js"
+install -m 644 "$(dirname "$0")/mascot.svg" "$WEB_DIR/mascot.svg"
 sed -i '1s/^\xEF\xBB\xBF//' "$WEB_DIR/holiday.css" "$WEB_DIR/holiday.js"
 
 echo "==> configuring nginx"
