@@ -16,8 +16,6 @@
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
-    var TITLE_EVE = 'С Наступающим Новым Годом!';
-    var TITLE_NY = 'С Новым Годом!';
     // One greeting is picked at random from the pool for the current phase.
     var BODY_EVE = [
         'С наступающим! Пусть доход растёт быстрее инфляции, а цены — медленнее, чем вы успеваете к ним привыкнуть.',
@@ -146,6 +144,17 @@
 
     // The decoration lives from 18 December (local time) to the end of 14 January.
     // Override for a preview: ?xinny=eve, ?xinny=ny or ?xinny=off.
+    function nextSeasonYear() {
+        var now = new Date();
+        var y = now.getFullYear();
+        if (now.getMonth() === 0 && now.getDate() <= 14) return y;
+        return y + 1;
+    }
+    function titleForSeason(s) {
+        return s.phase === 'ny'
+            ? 'С Новым ' + s.year + ' годом!'
+            : 'С Наступающим ' + s.year + ' годом!';
+    }
     function seasonInfo() {
         // Look in the whole URL: the portal keeps an anchor (#1250) in the
         // address and a test parameter may end up in the query or after the hash.
@@ -153,7 +162,7 @@
         if (forced) {
             var v = forced[1].toLowerCase();
             if (v === '0' || v === 'off') return null;
-            return { id: 'preview', phase: v === 'ny' ? 'ny' : 'eve' };
+            return { id: 'preview', phase: v === 'ny' ? 'ny' : 'eve', year: nextSeasonYear() };
         }
         var now = new Date();
         var year = now.getFullYear();
@@ -169,7 +178,7 @@
         var newYear = new Date(seasonYear, 0, 1, 0, 0, 0, 0);
         var end = new Date(seasonYear, 0, 15, 0, 0, 0, 0);
         if (now < start || now >= end) return null;
-        return { id: (seasonYear - 1) + '-' + seasonYear, phase: now >= newYear ? 'ny' : 'eve' };
+        return { id: (seasonYear - 1) + '-' + seasonYear, phase: now >= newYear ? 'ny' : 'eve', year: seasonYear };
     }
 
     var season = seasonInfo();
@@ -180,7 +189,7 @@
         return;
     }
 
-    var TITLE = season.phase === 'ny' ? TITLE_NY : TITLE_EVE;
+    var TITLE = titleForSeason(season);
 
     // The stylesheet is attached here, so nginx only has to inject this one
     // script (the main fix already uses the </head> injection point).
@@ -1449,7 +1458,7 @@
             var s = seasonInfo();
             if (!s) return false;
             season = s;
-            TITLE = season.phase === 'ny' ? TITLE_NY : TITLE_EVE;
+            TITLE = titleForSeason(season);
             enabled = !isOff();
             if (isAuth && document.documentElement) {
                 document.documentElement.classList.add('xin-auth');
