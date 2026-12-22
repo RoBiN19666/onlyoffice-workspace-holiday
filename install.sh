@@ -37,6 +37,8 @@ install -m 644 "$(dirname "$0")/game-lcd.otf" "$WEB_DIR/game-lcd.otf"
 install -m 644 "$(dirname "$0")/game-lcd-LICENSE.txt" "$WEB_DIR/game-lcd-LICENSE.txt"
 install -m 644 "$(dirname "$0")/game-lcd-digits.woff2" "$WEB_DIR/game-lcd-digits.woff2"
 install -m 644 "$(dirname "$0")/game-lcd-digits-LICENSE.txt" "$WEB_DIR/game-lcd-digits-LICENSE.txt"
+install -m 644 "$(dirname "$0")/game-lcd-latin.woff2" "$WEB_DIR/game-lcd-latin.woff2"
+install -m 644 "$(dirname "$0")/game-lcd-latin-LICENSE.txt" "$WEB_DIR/game-lcd-latin-LICENSE.txt"
 sed -i '1s/^\xEF\xBB\xBF//' "$WEB_DIR/holiday.css" "$WEB_DIR/holiday.js" "$WEB_DIR/game.css" "$WEB_DIR/game.js" "$WEB_DIR/game-mascot.svg"
 
 echo "==> installing game service"
