@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v80';
+    window.__xinNYBuild = 'v81';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -282,6 +282,21 @@
         if (isAuth && document.documentElement) {
             document.documentElement.classList.add('xin-auth');
         }
+        // Compact mode: phones (narrow) and short browser windows, especially
+        // landscape.  The auth scene, the big tree and the garland are not
+        // built at all in this mode, so their animation loops never run.
+        var compactMedia = window.matchMedia
+            ? window.matchMedia('(max-width: 1023px), (max-height: 540px)')
+            : null;
+        var compact = compactMedia
+            ? compactMedia.matches
+            : (window.innerWidth <= 1023 || window.innerHeight <= 540);
+        function applyCompactClass() {
+            if (document.documentElement) {
+                document.documentElement.classList.toggle('xin-compact', compact);
+            }
+        }
+        applyCompactClass();
 
         // Light/dark theme: sample the page background. Snow and the tree need
         // different accents on a white background.
@@ -448,7 +463,7 @@
                 if (enabled && !isEditor && !isDocSpace && !isShareWindow && seasonInfo()) {
                     buildTree();
                     buildToggle();
-                    if (!reduced) startSnow();
+                    if (!reduced && !(isAuth && compact)) startSnow();
                 }
             }
         }
@@ -771,6 +786,7 @@
             bulbEls = garland.querySelectorAll('.xin-bulb');
         }
         function buildGarland() {
+            if (compact) return;
             if (garland) return;
             garland = document.createElement('div');
             garland.id = 'xin-garland';
@@ -781,6 +797,7 @@
             });
         }
         function buildTree() {
+            if (compact) return;
             if (tree) return;
             tree = document.createElement('div');
             tree.id = 'xin-tree';
@@ -888,6 +905,7 @@
             '</g>' +
             '</svg>';
         function buildAuthField() {
+            if (compact) return;
             if (document.getElementById('xin-auth-field')) return;
             var field = document.createElement('div');
             field.id = 'xin-auth-field';
@@ -1071,6 +1089,7 @@
             }
         }
         function buildAuthRabbit() {
+            if (compact) return;
             if (document.getElementById('xin-auth-rabbit')) return;
             var runner = document.createElement('div');
             runner.id = 'xin-auth-rabbit';
@@ -1149,6 +1168,7 @@
             }
         }
         function buildAuthMascot() {
+            if (compact) return;
             if (!isAuth || document.getElementById('xin-mascot-wrap') || !window.fetch) return;
             var wrap = document.createElement('div');
             wrap.id = 'xin-mascot-wrap';
@@ -1390,6 +1410,7 @@
             }
         }
         function buildAuthWish() {
+            if (compact) return;
             if (authWish) return;
             authWish = document.createElement('div');
             authWish.id = 'xin-auth-wish';
@@ -1406,16 +1427,21 @@
         }
         function ensureDecoration() {
             if (!enabled) return;
-            buildGarland();
-            if (!isEditor && !isDocSpace && !isShareWindow && !editorContext) buildTree();
-            if (isAuth) {
-                buildAuthWish();
-                buildAuthField();
-                buildAuthRabbit();
-                buildAuthMascot();
+            if (!compact) {
+                buildGarland();
+                if (!isEditor && !isDocSpace && !isShareWindow && !editorContext) buildTree();
+                if (isAuth) {
+                    buildAuthWish();
+                    buildAuthField();
+                    buildAuthRabbit();
+                    buildAuthMascot();
+                }
             }
-            if (!reduced && !isEditor && !isShareWindow && !editorContext) startSnow();
-            startFx();
+            if (!reduced && !isEditor && !isShareWindow && !editorContext &&
+                !(isAuth && compact)) {
+                startSnow();
+            }
+            if (!compact) startFx();
         }
         function removeDecoration() {
             stopSnow();
@@ -1459,6 +1485,27 @@
                 var el = document.getElementById(extra[i]);
                 if (el && el.parentNode) el.parentNode.removeChild(el);
             }
+        }
+
+        function syncCompactMode() {
+            var next = compactMedia
+                ? compactMedia.matches
+                : (window.innerWidth <= 1023 || window.innerHeight <= 540);
+            if (next === compact) return;
+            compact = next;
+            applyCompactClass();
+            if (!enabled || !seasonInfo()) return;
+            removeDecoration();
+            ensureDecoration();
+        }
+        if (compactMedia) {
+            if (compactMedia.addEventListener) {
+                compactMedia.addEventListener('change', syncCompactMode);
+            } else if (compactMedia.addListener) {
+                compactMedia.addListener(syncCompactMode);
+            }
+        } else {
+            window.addEventListener('resize', syncCompactMode);
         }
 
         // -------------------------------------------------------- fireworks

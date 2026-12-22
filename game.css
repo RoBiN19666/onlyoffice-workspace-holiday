@@ -773,12 +773,13 @@
     white-space: nowrap;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1023px), (max-height: 540px) {
     .xin-game-close {
-        top: 10px;
-        right: 10px;
-        width: 36px;
-        height: 36px;
-        font-size: 23px;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        width: 44px;
+        height: 44px;
+        font-size: 27px;
+        touch-action: manipulation;
     }
 }
