@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v58';
+    var BUILD = 'v59';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -64,6 +64,8 @@
         duration: 0,
         result: null,
         boardReturnMode: 'idle',
+        boardData: null,
+        boardView: 'top',
         ending: false,
         previousBodyOverflow: null,
         previousHtmlOverflow: null
@@ -161,12 +163,14 @@
                     '</div>' +
                     '<div class="xin-game-message" id="xin-game-message"></div>' +
                 '</div>' +
-                '<button class="xin-game-redbtn xin-game-redbtn-1" type="button" data-side="L" aria-label="Влево">←</button>' +
-                '<button class="xin-game-redbtn xin-game-redbtn-2" type="button" data-side="R" aria-label="Вправо">→</button>' +
-                '<button class="xin-game-redbtn xin-game-redbtn-3" type="button" data-level="T" aria-label="Верхний этаж">↑</button>' +
-                '<button class="xin-game-redbtn xin-game-redbtn-4" type="button" data-level="B" aria-label="Нижний этаж">↓</button>' +
-                '<div class="xin-game-side-label xin-game-side-label-left">СТОРОНА</div>' +
-                '<div class="xin-game-side-label xin-game-side-label-right">ЭТАЖ</div>' +
+                '<button class="xin-game-redbtn xin-game-redbtn-1" type="button" data-side="L" aria-label="Влево"></button>' +
+                '<button class="xin-game-redbtn xin-game-redbtn-2" type="button" data-side="R" aria-label="Вправо"></button>' +
+                '<button class="xin-game-redbtn xin-game-redbtn-3" type="button" data-level="T" aria-label="Верхний этаж"></button>' +
+                '<button class="xin-game-redbtn xin-game-redbtn-4" type="button" data-level="B" aria-label="Нижний этаж"></button>' +
+                '<span class="xin-game-redarrow xin-game-redarrow-1" aria-hidden="true"></span>' +
+                '<span class="xin-game-redarrow xin-game-redarrow-2" aria-hidden="true"></span>' +
+                '<span class="xin-game-redarrow xin-game-redarrow-3" aria-hidden="true"></span>' +
+                '<span class="xin-game-redarrow xin-game-redarrow-4" aria-hidden="true"></span>' +
                 '<div class="xin-game-bottom-label">Игра на экране</div>' +
                 '<div class="xin-game-hint">← → — СТОРОНА · ↑ ↓ — ЭТАЖ</div>' +
             '</div>' +
@@ -512,12 +516,12 @@
 
         if (authRequired) {
             authHint =
-                '<div class="xin-game-msg-auth">Войдите в портал под своей учётной записью — и рекорд попадёт в «Золотой фонд».</div>';
+                '<div class="xin-game-msg-auth">Войдите в портал под своей учётной записью — и рекорд попадёт в таблицу рекордов.</div>';
         } else if (saved) {
             authHint =
                 '<div class="xin-game-msg-small xin-game-msg-good">' +
                 (newRecord
-                    ? 'Новый рекорд сохранён в «Золотом фонде».'
+                    ? 'Новый рекорд сохранён в таблице рекордов.'
                     : 'Результат сохранён, но рекорд не улучшен.') +
                 '</div>';
         } else if (score === 0) {
@@ -567,21 +571,69 @@
         return pad(date.getDate()) + '.' + pad(date.getMonth() + 1) + '.' + date.getFullYear();
     }
 
-    function renderBoard(items) {
-        if (!S.message || S.mode !== 'board') return;
+    function switchBoardView(view) {
+        S.boardView = view === 'around' ? 'around' : 'top';
+        renderBoard();
+    }
+
+    function addBoardButton(parent, label, view) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'xin-game-board-btn';
+        button.textContent = label;
+        button.addEventListener('click', function () {
+            switchBoardView(view);
+        });
+        parent.appendChild(button);
+    }
+
+    function renderBoard() {
+        if (!S.message || S.mode !== 'board' || !S.boardData) return;
+        var data = S.boardData;
+        var me = data.me || null;
+        var around = data.around || [];
+        var showAround = S.boardView === 'around' && around.length > 0;
+        var rows = showAround ? around.slice(0, 5) : (data.items || []).slice(0, 10);
+        var total = data.total || 0;
         S.message.innerHTML = '';
 
         var title = document.createElement('div');
         title.className = 'xin-game-table-title';
-        title.textContent = 'Золотой фонд';
+        title.textContent = 'Таблица рекордов';
         S.message.appendChild(title);
 
         var subtitle = document.createElement('div');
         subtitle.className = 'xin-game-table-sub';
-        subtitle.textContent = '10 лучших результатов · дата установки рекорда';
+        subtitle.textContent = showAround
+            ? 'Ваше место и соседи'
+            : '10 лучших результатов';
         S.message.appendChild(subtitle);
 
-        if (!items || !items.length) {
+        var bar = document.createElement('div');
+        bar.className = 'xin-game-board-bar';
+        var summary = document.createElement('span');
+        summary.className = 'xin-game-board-summary';
+        if (me) {
+            summary.textContent =
+                'Ваше место: ' + me.place +
+                (total ? ' из ' + total : '');
+        } else if (data.authenticated) {
+            summary.textContent = 'У вас пока нет рекорда.';
+        } else {
+            summary.textContent =
+                'Войдите под своей учётной записью, чтобы увидеть своё место.';
+        }
+        bar.appendChild(summary);
+        if (me) {
+            if (showAround) {
+                addBoardButton(bar, 'Топ-10', 'top');
+            } else if (me.place > 10) {
+                addBoardButton(bar, 'К моему месту', 'around');
+            }
+        }
+        S.message.appendChild(bar);
+
+        if (!rows.length) {
             var empty = document.createElement('div');
             empty.className = 'xin-game-empty';
             empty.textContent = 'Пока никто не установил рекорд.';
@@ -607,8 +659,11 @@
             head.appendChild(headRow);
             table.appendChild(head);
             var body = document.createElement('tbody');
-            items.slice(0, 10).forEach(function (item, index) {
+            rows.forEach(function (item, index) {
                 var row = document.createElement('tr');
+                if (me && Number(item.place) === Number(me.place)) {
+                    row.className = 'xin-game-me-row';
+                }
                 var cells = [
                     [String(item.place || index + 1), 'xin-game-col-place'],
                     [String(item.name || '—'), ''],
@@ -628,10 +683,6 @@
             S.message.appendChild(wrap);
         }
 
-        var back = document.createElement('div');
-        back.className = 'xin-game-board-back';
-        back.textContent = 'Нажмите «Рекорды», чтобы вернуться';
-        S.message.appendChild(back);
         S.message.classList.add('is-visible');
         if (S.screen) S.screen.classList.remove('is-playing');
         if (S.target) S.target.setAttribute('opacity', '0');
@@ -640,7 +691,7 @@
     function showBoardLoading() {
         if (S.mode !== 'board') return;
         S.message.innerHTML =
-            '<div class="xin-game-msg-kicker">ЗОЛОТОЙ ФОНД</div>' +
+            '<div class="xin-game-msg-kicker">ТАБЛИЦА РЕКОРДОВ</div>' +
             '<div class="xin-game-msg-title">Загрузка</div>' +
             '<div class="xin-game-msg-small">Смотрим рекорды...</div>';
         S.message.classList.add('is-visible');
@@ -665,6 +716,8 @@
         }
         S.boardReturnMode = S.mode;
         S.mode = 'board';
+        S.boardData = null;
+        S.boardView = 'top';
         showBoardLoading();
         window.fetch(API + 'leaderboard', {
             credentials: 'same-origin',
@@ -674,11 +727,16 @@
             return response.json();
         }).then(function (data) {
             if (S.mode !== 'board') return;
-            renderBoard((data && data.items) || []);
+            S.boardData = data || {};
+            S.boardView =
+                S.boardData.me && S.boardData.me.place > 10
+                    ? 'around'
+                    : 'top';
+            renderBoard();
         }).catch(function () {
             if (S.mode !== 'board') return;
             S.message.innerHTML =
-                '<div class="xin-game-msg-kicker">ЗОЛОТОЙ ФОНД</div>' +
+                '<div class="xin-game-msg-kicker">ТАБЛИЦА РЕКОРДОВ</div>' +
                 '<div class="xin-game-msg-title">Недоступно</div>' +
                 '<div class="xin-game-msg-small">Таблица рекордов сейчас недоступна.</div>';
             S.message.classList.add('is-visible');
@@ -950,6 +1008,8 @@
         S.spawnOrder = [];
         S.active = {};
         S.events = [];
+        S.boardData = null;
+        S.boardView = 'top';
         if (S.previousBodyOverflow !== null) {
             document.body.style.overflow = S.previousBodyOverflow;
             S.previousBodyOverflow = null;
@@ -1035,8 +1095,9 @@
         }
     }
 
-    function open() {
+    function open(options) {
         if (S.open || S.opening) return;
+        var startInBoard = Boolean(options && options.board);
         S.opening = true;
         ensureCss(function () {
             loadMascotAsset(function (assetOk) {
@@ -1088,8 +1149,12 @@
                 S.poseLevel = 0;
                 updateHud();
                 updateMascot(performance.now());
-                showStartScreen();
-                if (!assetOk) {
+                if (startInBoard) {
+                    openBoard();
+                } else {
+                    showStartScreen();
+                }
+                if (!assetOk && !startInBoard) {
                     setMessageHtml(
                         '<div class="xin-game-msg-kicker">СЕКРЕТНЫЙ УРОВЕНЬ</div>' +
                         '<div class="xin-game-msg-title">Ошибка</div>' +
@@ -1102,9 +1167,27 @@
         });
     }
 
+    function openLeaderboard() {
+        if (S.open) {
+            if (
+                S.mode === 'playing' ||
+                S.mode === 'finishing' ||
+                S.mode === 'loading' ||
+                S.mode === 'board'
+            ) {
+                return;
+            }
+            S.mode = 'idle';
+            openBoard();
+            return;
+        }
+        open({ board: true });
+    }
+
     window.XinGame = {
         open: open,
         close: closeGame,
+        openLeaderboard: openLeaderboard,
         build: BUILD
     };
 })();

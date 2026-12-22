@@ -11,7 +11,7 @@ Endpoints (nginx proxies /holiday-game/ here):
   POST /api/start       -> anonymous run + deterministic item schedule
   POST /api/finish      -> validate input timeline, calculate score
   POST /api/claim       -> bind a finished run to the current portal user
-  GET  /api/leaderboard -> top 10 personal bests
+  GET  /api/leaderboard -> top 10, plus current user's place and neighbours
   GET  /api/health      -> liveness check
 
 Only the Python standard library is required.
@@ -48,15 +48,10 @@ TRAVEL_START_MS = 2600.0
 TRAVEL_END_MS = 1500.0
 SPIRAL_CHANCE = 0.10
 
-# Each lane belongs to one of the Foundation's four directions.  The golden
+# Item types are random and independent of the lane/platform.  The golden
 # spiral is a rare bonus and can come down any lane.
-LANE_TYPES = {
-    "LT": "star",   # Наука
-    "LB": "ball",   # Спорт
-    "RT": "note",   # Искусство
-    "RB": "gem",    # Промыслы
-}
-LANES = tuple(LANE_TYPES)
+ITEM_TYPES = ("star", "ball", "note", "gem")
+LANES = ("LT", "LB", "RT", "RB")
 TYPE_POINTS = {"star": 1, "ball": 1, "note": 1, "gem": 1, "spiral": 5}
 
 INITIAL_SIDE = "L"
@@ -94,7 +89,7 @@ def build_schedule():
         if rng.random() < SPIRAL_CHANCE:
             item_type = "spiral"
         else:
-            item_type = LANE_TYPES[lane]
+            item_type = rng.choice(ITEM_TYPES)
 
         spawn = max(0, arrival - travel)
         items.append(
@@ -190,6 +185,58 @@ def apply_best(db, user, score, achieved_at):
         (user["name"], user["id"]),
     )
     return False
+
+
+def best_row(db, user_id):
+    return db.execute(
+        """
+        SELECT user_id, name, score, achieved_at
+        FROM bests WHERE user_id = ?
+        """,
+        (user_id,),
+    ).fetchone()
+
+
+def rank_of(db, row):
+    """Return 1-based place for a bests row using the leaderboard ordering."""
+    result = db.execute(
+        """
+        SELECT COUNT(*) + 1 FROM bests
+        WHERE score > ?
+           OR (score = ? AND (achieved_at < ? OR (achieved_at = ? AND user_id < ?)))
+        """,
+        (
+            row["score"],
+            row["score"],
+            row["achieved_at"],
+            row["achieved_at"],
+            row["user_id"],
+        ),
+    ).fetchone()
+    return int(result[0])
+
+
+def leaderboard_rows(db, offset, limit):
+    rows = db.execute(
+        """
+        SELECT user_id, name, score, achieved_at
+        FROM bests
+        ORDER BY score DESC, achieved_at ASC, user_id ASC
+        LIMIT ? OFFSET ?
+        """,
+        (limit, offset),
+    ).fetchall()
+    items = []
+    for index, row in enumerate(rows):
+        items.append(
+            {
+                "place": offset + index + 1,
+                "name": row["name"],
+                "score": row["score"],
+                "achieved_at": row["achieved_at"],
+            }
+        )
+    return items
 
 
 def parse_events(raw_events):
@@ -630,6 +677,7 @@ class Handler(BaseHTTPRequestHandler):
                         409, {"ok": False, "error": "claimed_by_another"}
                     )
                     return
+                current = best_row(db, user["id"])
                 self.send_json(
                     200,
                     {
@@ -637,6 +685,7 @@ class Handler(BaseHTTPRequestHandler):
                         "saved": True,
                         "new_record": bool(run["new_record"]),
                         "score": score,
+                        "place": rank_of(db, current) if current else None,
                     },
                 )
                 return
@@ -649,6 +698,7 @@ class Handler(BaseHTTPRequestHandler):
                     """,
                     (user["id"], run_id),
                 )
+                current = best_row(db, user["id"])
                 self.send_json(
                     200,
                     {
@@ -657,6 +707,7 @@ class Handler(BaseHTTPRequestHandler):
                         "new_record": False,
                         "score": 0,
                         "reason": "zero",
+                        "place": rank_of(db, current) if current else None,
                     },
                 )
                 return
@@ -671,6 +722,8 @@ class Handler(BaseHTTPRequestHandler):
                 """,
                 (user["id"], 1 if new_record else 0, run_id),
             )
+            current = best_row(db, user["id"])
+            place = rank_of(db, current) if current else None
 
         self.send_json(
             200,
@@ -679,30 +732,45 @@ class Handler(BaseHTTPRequestHandler):
                 "saved": True,
                 "new_record": bool(new_record),
                 "score": score,
+                "place": place,
             },
         )
 
     def handle_leaderboard(self):
+        user = self.resolve_user()
         with db_session() as db:
-            rows = db.execute(
-                """
-                SELECT name, score, achieved_at
-                FROM bests
-                ORDER BY score DESC, achieved_at ASC
-                LIMIT 10
-                """
-            ).fetchall()
-        items = []
-        for index, row in enumerate(rows, 1):
-            items.append(
-                {
-                    "place": index,
-                    "name": row["name"],
-                    "score": row["score"],
-                    "achieved_at": row["achieved_at"],
-                }
+            items = leaderboard_rows(db, 0, 10)
+            total = int(
+                db.execute("SELECT COUNT(*) FROM bests").fetchone()[0]
             )
-        self.send_json(200, {"ok": True, "items": items})
+            me = None
+            around = []
+            if user:
+                row = best_row(db, user["id"])
+                if row:
+                    place = rank_of(db, row)
+                    me = {
+                        "place": place,
+                        "name": row["name"],
+                        "score": row["score"],
+                        "achieved_at": row["achieved_at"],
+                    }
+                    start = max(1, place - 2)
+                    end = min(total, place + 2)
+                    around = leaderboard_rows(
+                        db, start - 1, max(0, end - start + 1)
+                    )
+        self.send_json(
+            200,
+            {
+                "ok": True,
+                "items": items,
+                "me": me,
+                "around": around,
+                "total": total,
+                "authenticated": bool(user),
+            },
+        )
 
 
 def main():

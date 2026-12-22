@@ -213,8 +213,10 @@
 #xin-toggle.xin-muted { opacity: .45; }
 
 /* snowflake inside the portal top bar (same layout as native top items) */
-#xin-top-toggle { cursor: pointer; }
-#xin-top-toggle .xin-glyph {
+#xin-top-toggle,
+#xin-top-records { cursor: pointer; }
+#xin-top-toggle .xin-glyph,
+#xin-top-records .xin-glyph {
   position: absolute;
   top: 6px;
   left: 8px;
@@ -223,7 +225,8 @@
   color: #cfd9e3;
   font-family: "Segoe UI Symbol", "Segoe UI Emoji", sans-serif;
 }
-#xin-top-toggle:hover .xin-glyph { color: #fff; }
+#xin-top-toggle:hover .xin-glyph,
+#xin-top-records:hover .xin-glyph { color: #fff; }
 #xin-top-toggle.xin-muted .xin-glyph { opacity: .4; }
 
 /* --- Christmas tree with garland, star and gifts --- */

@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v58';
+    window.__xinNYBuild = 'v59';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -1756,6 +1756,56 @@
             (document.head || document.documentElement).appendChild(script);
         }
 
+        function openPortalLeaderboard() {
+            if (window.XinGame && window.XinGame.openLeaderboard) {
+                window.XinGame.openLeaderboard();
+                return;
+            }
+            if (gameScriptLoading) {
+                window.setTimeout(openPortalLeaderboard, 80);
+                return;
+            }
+            gameScriptLoading = true;
+            var script = document.createElement('script');
+            script.src = '/holiday/game.js';
+            script.onload = function () {
+                gameScriptLoading = false;
+                if (window.XinGame && window.XinGame.openLeaderboard) {
+                    window.XinGame.openLeaderboard();
+                }
+            };
+            script.onerror = function () {
+                gameScriptLoading = false;
+            };
+            (document.head || document.documentElement).appendChild(script);
+        }
+
+        function buildRecordsLink() {
+            if (document.getElementById('xin-top-records')) return;
+            if (isEditor || isDocSpace || isShareWindow || editorContext) return;
+            var toggle = document.getElementById('xin-top-toggle');
+            if (!toggle || !toggle.parentNode) return;
+            var li = document.createElement(toggle.tagName.toLowerCase());
+            li.id = 'xin-top-records';
+            li.className = 'top-item-box xin-top-item';
+            var link = document.createElement('a');
+            link.className = 'inner-text';
+            link.href = 'javascript:void(0)';
+            link.title = 'Таблица рекордов';
+            link.setAttribute('aria-label', 'Таблица рекордов');
+            var glyph = document.createElement('span');
+            glyph.className = 'xin-glyph';
+            glyph.textContent = '★';
+            link.appendChild(glyph);
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                openPortalLeaderboard();
+            });
+            li.appendChild(link);
+            toggle.parentNode.insertBefore(li, toggle.nextSibling);
+        }
+
         function showGameToast(text) {
             var old = document.getElementById('xin-game-toast');
             if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -1794,11 +1844,15 @@
                 return response.json().catch(function () { return null; }).then(function (data) {
                     if (response.ok && data && data.saved) {
                         remove(GAME_PENDING_KEY);
+                        var placeSuffix = data.place
+                            ? ' — ' + data.place + '-е место в таблице рекордов!'
+                            : ' — в таблице рекордов!';
                         showGameToast(
                             data.new_record
                                 ? 'Новый рекорд: ' + data.score + ' ' +
-                                  pointsWord(data.score) + ' — в «Золотом фонде»!'
-                                : 'Результат сохранён в «Золотом фонде».'
+                                  pointsWord(data.score) + placeSuffix
+                                : 'Результат сохранён.' +
+                                  (data.place ? ' Ваше место: ' + data.place + '-е.' : '')
                         );
                     } else if (response.ok && data) {
                         remove(GAME_PENDING_KEY);
@@ -1834,6 +1888,7 @@
             applyState();
             ensureCss();
             buildToggle();
+            buildRecordsLink();
             ensureDecoration();
             claimPendingGameRun();
             // One greeting per phase per browser: "eve" before New Year, "ny" after.
@@ -1851,7 +1906,7 @@
             if (snowCanvas && snowCanvas.parentNode) snowCanvas.parentNode.removeChild(snowCanvas);
             snowCanvas = null;
             snowCtx = null;
-            var ids = ['xin-toggle', 'xin-top-toggle', 'xin-ny', 'xin-css'];
+            var ids = ['xin-toggle', 'xin-top-toggle', 'xin-top-records', 'xin-ny', 'xin-css'];
             for (var i = 0; i < ids.length; i++) {
                 var el = document.getElementById(ids[i]);
                 if (el && el.parentNode) el.parentNode.removeChild(el);
