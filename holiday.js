@@ -13,10 +13,11 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v56';
+    window.__xinNYBuild = 'v57';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
+    var GAME_PENDING_KEY = 'xinGamePending';
     // One greeting is picked at random from the pool for the current phase.
     var BODY_EVE = [
         'С наступающим! Пусть доход растёт быстрее инфляции, а цены — медленнее, чем вы успеваете к ним привыкнуть.',
@@ -245,6 +246,8 @@
         var mascotLids = null;
         var mascotMouth = null;
         var mascotJaw = null;
+        var mascotClickTimes = [];
+        var gameScriptLoading = false;
         var mascotSongEl = null;
         var mascotStart = 0;
         var mascotResizeBound = false;
@@ -1155,6 +1158,7 @@
                 ev.preventDefault();
                 ev.stopPropagation();
                 mascotReact();
+                registerMascotClick();
             });
             var stringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             stringSvg.id = 'xin-mascot-string';
@@ -1715,6 +1719,108 @@
             document.body.appendChild(btn);
         }
 
+        // --------------------------------------------------------- secret game
+        // Seven rapid clicks on the kite open the retro handheld "Змей ловит
+        // таланты".  The game itself is loaded lazily, so the login page does
+        // not pay for it until the secret is actually found.
+        function registerMascotClick() {
+            var now = Date.now();
+            var recent = [];
+            for (var i = 0; i < mascotClickTimes.length; i++) {
+                if (now - mascotClickTimes[i] < 5000) recent.push(mascotClickTimes[i]);
+            }
+            recent.push(now);
+            mascotClickTimes = recent;
+            if (recent.length >= 7) {
+                mascotClickTimes = [];
+                openSecretGame();
+            }
+        }
+
+        function openSecretGame() {
+            if (window.XinGame) {
+                window.XinGame.open();
+                return;
+            }
+            if (gameScriptLoading) return;
+            gameScriptLoading = true;
+            var script = document.createElement('script');
+            script.src = '/holiday/game.js';
+            script.onload = function () {
+                gameScriptLoading = false;
+                if (window.XinGame) window.XinGame.open();
+            };
+            script.onerror = function () {
+                gameScriptLoading = false;
+            };
+            (document.head || document.documentElement).appendChild(script);
+        }
+
+        function showGameToast(text) {
+            var old = document.getElementById('xin-game-toast');
+            if (old && old.parentNode) old.parentNode.removeChild(old);
+            var toast = document.createElement('div');
+            toast.id = 'xin-game-toast';
+            toast.setAttribute('role', 'status');
+            toast.textContent = text;
+            document.body.appendChild(toast);
+            window.setTimeout(function () {
+                if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 5200);
+        }
+
+        // A run is played before login.  After a successful login the portal
+        // page calls this endpoint with the same browser profile; the backend
+        // resolves the current user from the portal session cookie.
+        function claimPendingGameRun() {
+            if (!window.fetch) return;
+            var raw = read(GAME_PENDING_KEY);
+            if (!raw) return;
+            var pending = null;
+            try { pending = JSON.parse(raw); } catch (e) { pending = null; }
+            if (!pending || !pending.run_id || !pending.token) {
+                remove(GAME_PENDING_KEY);
+                return;
+            }
+            window.fetch('/holiday-game/api/claim', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    run_id: pending.run_id,
+                    token: pending.token
+                })
+            }).then(function (response) {
+                return response.json().catch(function () { return null; }).then(function (data) {
+                    if (response.ok && data && data.saved) {
+                        remove(GAME_PENDING_KEY);
+                        showGameToast(
+                            data.new_record
+                                ? 'Новый рекорд: ' + data.score + ' ' +
+                                  pointsWord(data.score) + ' — в «Золотом фонде»!'
+                                : 'Результат сохранён в «Золотом фонде».'
+                        );
+                    } else if (response.ok && data) {
+                        remove(GAME_PENDING_KEY);
+                    } else if (
+                        (response.status === 404 && data && data.error === 'run_not_found') ||
+                        response.status === 410
+                    ) {
+                        remove(GAME_PENDING_KEY);
+                    }
+                });
+            }).catch(function () { /* keep the pending run for the next page */ });
+        }
+
+        function pointsWord(number) {
+            var n = Math.abs(Number(number) || 0);
+            var mod10 = n % 10;
+            var mod100 = n % 100;
+            if (mod10 === 1 && mod100 !== 11) return 'очко';
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'очка';
+            return 'очков';
+        }
+
         // -------------------------------------------------------------- init
         function startSeason() {
             var s = seasonInfo();
@@ -1729,6 +1835,7 @@
             ensureCss();
             buildToggle();
             ensureDecoration();
+            claimPendingGameRun();
             // One greeting per phase per browser: "eve" before New Year, "ny" after.
             var gid = season.id + ':' + season.phase;
             if (!isEditor && !isDocSpace && !isShareWindow && !editorContext && read(GREET_KEY) !== gid) {

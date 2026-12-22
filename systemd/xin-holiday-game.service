@@ -1,0 +1,22 @@
+[Unit]
+Description=ONLYOFFICE Workspace secret game and leaderboard
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/xin-holiday-game/game_server.py
+Environment=XIN_GAME_PORT=__PORT__
+Environment=XIN_GAME_DB=/var/lib/xin-holiday-game/game.db
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=always
+RestartSec=2
+User=www-data
+Group=www-data
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

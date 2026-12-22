@@ -1,0 +1,547 @@
+/* Secret retro game — loaded lazily by game.js.  All rules are prefixed. */
+.xin-game-overlay,
+.xin-game-overlay * {
+    box-sizing: border-box;
+}
+
+.xin-game-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .72), transparent 58%),
+        #eeece5;
+    color: #171a15;
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.xin-game-scale {
+    width: 1050px;
+    height: 660px;
+    flex: 0 0 auto;
+    transform-origin: center center;
+}
+
+.xin-game-device {
+    position: relative;
+    width: 1050px;
+    height: 660px;
+    background: linear-gradient(145deg, #fbfaf6 0%, #e7e4db 55%, #d3d0c6 100%);
+    border-radius: 42px;
+    box-shadow:
+        0 24px 48px rgba(0, 0, 0, .2),
+        inset 0 2px 0 rgba(255, 255, 255, .9),
+        inset 0 -7px 12px rgba(0, 0, 0, .08);
+    user-select: none;
+}
+
+.xin-game-device::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: 30px;
+    box-shadow: inset 0 0 0 1px rgba(120, 115, 100, .15);
+    pointer-events: none;
+}
+
+.xin-game-title {
+    position: absolute;
+    left: 200px;
+    top: 27px;
+    width: 650px;
+    text-align: center;
+    font-family: "Arial Black", "Segoe UI", sans-serif;
+    font-size: 29px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.xin-game-screen {
+    position: absolute;
+    left: 200px;
+    top: 82px;
+    width: 650px;
+    height: 444px;
+    overflow: hidden;
+    background: #b7beb1;
+    border: 11px solid #7b8078;
+    border-radius: 16px;
+    box-shadow:
+        inset 0 0 0 4px rgba(40, 45, 38, .22),
+        0 2px 0 rgba(255, 255, 255, .8);
+}
+
+.xin-game-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .13), rgba(0, 0, 0, .045));
+}
+
+.xin-game-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+}
+
+.xin-game-hud {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 20px 28px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+}
+
+.xin-game-screen.is-playing .xin-game-hud {
+    opacity: 1;
+}
+
+.xin-game-brand {
+    position: absolute;
+    left: 28px;
+    top: 21px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: rgba(43, 52, 41, .55);
+}
+
+.xin-game-score {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 31px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 8px;
+    color: rgba(43, 52, 41, .66);
+    font-variant-numeric: tabular-nums;
+}
+
+.xin-game-misses {
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 48px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    color: rgba(43, 52, 41, .55);
+}
+
+.xin-game-pips {
+    display: inline-flex;
+    gap: 5px;
+}
+
+.xin-game-pip {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid rgba(43, 52, 41, .63);
+    background: transparent;
+}
+
+.xin-game-pip.is-used {
+    background: #8f322b;
+    border-color: #8f322b;
+}
+
+.xin-game-message {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 36px;
+    overflow: hidden;
+    text-align: center;
+    background:
+        radial-gradient(circle at 50% 43%, rgba(255, 255, 255, .2), transparent 62%),
+        #b7beb1;
+}
+
+.xin-game-message.is-visible {
+    display: flex;
+}
+
+.xin-game-msg-kicker {
+    margin-bottom: 13px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    color: rgba(38, 47, 36, .58);
+}
+
+.xin-game-msg-title {
+    font-family: "Arial Black", "Segoe UI", sans-serif;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.xin-game-msg-text {
+    margin-top: 11px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.xin-game-msg-prize {
+    max-width: 540px;
+    margin-top: 20px;
+    padding: 10px 20px;
+    border-top: 2px solid rgba(39, 48, 37, .3);
+    border-bottom: 2px solid rgba(39, 48, 37, .3);
+    font-size: 20px;
+    line-height: 1.25;
+}
+
+.xin-game-msg-hint {
+    margin-top: 24px;
+    font-size: 14px;
+    color: rgba(38, 47, 36, .66);
+}
+
+.xin-game-msg-small {
+    margin-top: 9px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: rgba(38, 47, 36, .75);
+}
+
+.xin-game-msg-score {
+    margin-top: 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.xin-game-msg-good {
+    color: #2f5c3c;
+}
+
+.xin-game-msg-warn {
+    color: #783b2f;
+}
+
+.xin-game-msg-auth {
+    max-width: 520px;
+    margin-top: 13px;
+    padding: 8px 15px;
+    border-radius: 6px;
+    background: rgba(176, 143, 83, .22);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.xin-game-table-title {
+    font-family: "Arial Black", "Segoe UI", sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.xin-game-table-sub {
+    margin-top: 4px;
+    margin-bottom: 9px;
+    font-size: 12px;
+    color: rgba(38, 47, 36, .65);
+}
+
+.xin-game-table-wrap {
+    width: min(560px, 100%);
+    max-height: 300px;
+    overflow: hidden;
+    border-top: 2px solid rgba(38, 47, 36, .35);
+    border-bottom: 2px solid rgba(38, 47, 36, .35);
+}
+
+.xin-game-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+.xin-game-table th {
+    padding: 5px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-align: left;
+    color: rgba(38, 47, 36, .58);
+}
+
+.xin-game-table td {
+    padding: 3px 5px;
+    border-top: 1px solid rgba(38, 47, 36, .16);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.xin-game-table .xin-game-col-place {
+    width: 42px;
+}
+
+.xin-game-table .xin-game-col-date {
+    width: 112px;
+    text-align: right;
+}
+
+.xin-game-table .xin-game-col-score {
+    width: 82px;
+    text-align: right;
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+}
+
+.xin-game-table td.xin-game-col-date,
+.xin-game-table th.xin-game-col-date {
+    text-align: right;
+}
+
+.xin-game-empty {
+    padding: 34px 10px;
+    font-size: 16px;
+    color: rgba(38, 47, 36, .65);
+    text-align: center;
+}
+
+.xin-game-board-back {
+    margin-top: 10px;
+    font-size: 12px;
+    color: rgba(38, 47, 36, .66);
+}
+
+.xin-game-topbtn {
+    position: absolute;
+    right: 28px;
+    width: 74px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #171a15;
+    font: inherit;
+    cursor: pointer;
+}
+
+.xin-game-topbtn .xin-game-pill {
+    display: block;
+    width: 58px;
+    height: 26px;
+    margin: 0 auto 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 30%, #fffaf0 0%, #e9dfca 45%, #bdb19c 100%);
+    box-shadow:
+        0 3px 5px rgba(0, 0, 0, .22),
+        inset 0 1px 2px rgba(255, 255, 255, .9);
+}
+
+.xin-game-topbtn:hover .xin-game-pill {
+    filter: brightness(1.05);
+}
+
+.xin-game-topbtn:active .xin-game-pill {
+    transform: translateY(1px);
+}
+
+.xin-game-topbtn .xin-game-toplabel {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.xin-game-topbtn.is-off .xin-game-toplabel {
+    color: rgba(23, 26, 21, .5);
+    text-decoration: line-through;
+}
+
+.xin-game-topbtn-1 {
+    top: 45px;
+}
+
+.xin-game-topbtn-2 {
+    top: 112px;
+}
+
+.xin-game-topbtn-3 {
+    top: 179px;
+}
+
+.xin-game-redbtn {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #ff8a81 0%, #e23c33 38%, #8d110f 100%);
+    box-shadow:
+        0 0 0 7px #e4e1d8,
+        0 0 0 9px #c9c5ba,
+        0 7px 9px rgba(0, 0, 0, .25),
+        inset 0 -4px 6px rgba(80, 0, 0, .35),
+        inset 0 3px 4px rgba(255, 255, 255, .4);
+    color: rgba(85, 4, 2, .7);
+    font-family: Arial, sans-serif;
+    font-size: 23px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.xin-game-redbtn:hover {
+    filter: brightness(1.06);
+}
+
+.xin-game-redbtn:active {
+    transform: translateY(2px) scale(.97);
+}
+
+.xin-game-redbtn-1 {
+    left: 60px;
+    top: 282px;
+}
+
+.xin-game-redbtn-2 {
+    left: 60px;
+    top: 407px;
+}
+
+.xin-game-redbtn-3 {
+    right: 60px;
+    top: 282px;
+}
+
+.xin-game-redbtn-4 {
+    right: 60px;
+    top: 407px;
+}
+
+.xin-game-side-label {
+    position: absolute;
+    top: 474px;
+    width: 110px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: rgba(40, 45, 38, .55);
+}
+
+.xin-game-side-label-left {
+    left: 26px;
+}
+
+.xin-game-side-label-right {
+    right: 26px;
+}
+
+.xin-game-bottom-label {
+    position: absolute;
+    left: 200px;
+    top: 537px;
+    width: 650px;
+    text-align: center;
+    font-family: "Arial Black", "Segoe UI", sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.xin-game-hint {
+    position: absolute;
+    left: 200px;
+    top: 579px;
+    width: 650px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .7px;
+    color: rgba(40, 45, 38, .6);
+}
+
+.xin-game-close {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 2147483601;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f8f6ef;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+    color: #2a2e28;
+    font-family: Arial, sans-serif;
+    font-size: 27px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.xin-game-close:hover {
+    background: #fff;
+}
+
+.xin-game-device.is-miss {
+    animation: xin-game-shake .24s ease;
+}
+
+@keyframes xin-game-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+}
+
+.xin-game-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+    .xin-game-close {
+        top: 10px;
+        right: 10px;
+        width: 36px;
+        height: 36px;
+        font-size: 23px;
+    }
+}
