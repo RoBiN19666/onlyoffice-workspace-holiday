@@ -86,11 +86,23 @@
     pointer-events: none;
 }
 
+.xin-game-case-line {
+    position: absolute;
+    left: 166px;
+    right: 166px;
+    top: 42px;
+    bottom: 112px;
+    border: 2px solid rgba(28, 32, 26, .72);
+    border-radius: 34px;
+    pointer-events: none;
+}
+
 .xin-game-title {
     position: absolute;
-    left: 200px;
+    left: 265px;
     top: 27px;
-    width: 650px;
+    width: 520px;
+    padding: 0 14px;
     text-align: center;
     font-family: "Arial Black", "Segoe UI", sans-serif;
     font-size: 29px;
@@ -98,6 +110,11 @@
     line-height: 1;
     letter-spacing: 2.5px;
     text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(145deg, #fbfaf6 0%, #e7e4db 55%, #d3d0c6 100%);
+    background-size: 1050px 660px;
+    background-position: -265px -27px;
+    background-repeat: no-repeat;
 }
 
 .xin-game-screen {
@@ -675,9 +692,10 @@
 
 .xin-game-bottom-label {
     position: absolute;
-    left: 200px;
+    left: 315px;
     top: 537px;
-    width: 650px;
+    width: 420px;
+    padding: 0 12px;
     text-align: center;
     font-family: "Arial Black", "Segoe UI", sans-serif;
     font-size: 22px;
@@ -685,6 +703,11 @@
     line-height: 1;
     letter-spacing: 3px;
     text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(145deg, #fbfaf6 0%, #e7e4db 55%, #d3d0c6 100%);
+    background-size: 1050px 660px;
+    background-position: -315px -537px;
+    background-repeat: no-repeat;
 }
 
 .xin-game-hint {

@@ -3,22 +3,22 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v68';
+    var BUILD = 'v69';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
     var PENDING_KEY = 'xinGamePending';
     var SVG_NS = 'http://www.w3.org/2000/svg';
     var MASCOT_SVG_TEXT = null;
-    var SIDE_SHIFT = 586.2;
+    var SIDE_SHIFT = 681.82;
 
-    // The four trays: two floors, two sides.  Each lane belongs to one of the
+    // The four conveyors: two floors, two sides.  Each lane belongs to one of the
     // Foundation's four directions; the golden spiral is a rare bonus.
     var LANES = {
-        LT: { x0: 75, y0: 174, x1: 240, y1: 250 },
-        RT: { x0: 575, y0: 174, x1: 410, y1: 250 },
-        LB: { x0: 75, y0: 330, x1: 240, y1: 350 },
-        RB: { x0: 575, y0: 330, x1: 410, y1: 350 }
+        LT: { x0: 75, y0: 174, x1: 190, y1: 282 },
+        RT: { x0: 575, y0: 174, x1: 460, y1: 282 },
+        LB: { x0: 75, y0: 330, x1: 190, y1: 324 },
+        RB: { x0: 575, y0: 330, x1: 460, y1: 324 }
     };
 
     var S = {
@@ -99,26 +99,63 @@
         <g class="xin-game-watermark" opacity=".13" fill="none" stroke="#252c21" stroke-width="2.2" stroke-linecap="round">
             <path d="M345 217 C447 222 444 320 345 320 C198 320 208 160 345 160 C507 160 522 360 345 365 C122 370 111 95 345 95"/>
         </g>
-        <g class="xin-game-mascot-ghosts" aria-hidden="true" transform="translate(325 118) scale(0.145) translate(-830 -99)">
-            <g id="xin-game-ghost-left" class="xin-game-ghost" transform="translate(-586.2 35) rotate(-7 830 1050)">
+        <g class="xin-game-stars" fill="#20261d" opacity=".28">
+            <use href="#xin-game-star-shape" transform="translate(110 112) scale(.55)"/>
+            <use href="#xin-game-star-shape" transform="translate(150 140) scale(.38)"/>
+            <use href="#xin-game-star-shape" transform="translate(205 96) scale(.5)"/>
+            <use href="#xin-game-star-shape" transform="translate(255 58) scale(.6)"/>
+            <use href="#xin-game-star-shape" transform="translate(310 122) scale(.45)"/>
+            <use href="#xin-game-star-shape" transform="translate(360 86) scale(.5)"/>
+            <use href="#xin-game-star-shape" transform="translate(410 48) scale(.6)"/>
+            <use href="#xin-game-star-shape" transform="translate(455 108) scale(.42)"/>
+            <use href="#xin-game-star-shape" transform="translate(505 74) scale(.55)"/>
+            <use href="#xin-game-star-shape" transform="translate(555 130) scale(.5)"/>
+            <use href="#xin-game-star-shape" transform="translate(600 94) scale(.4)"/>
+            <use href="#xin-game-star-shape" transform="translate(90 156) scale(.35)"/>
+            <use href="#xin-game-star-shape" transform="translate(575 156) scale(.35)"/>
+            <use href="#xin-game-star-shape" transform="translate(330 40) scale(.32)"/>
+            <use href="#xin-game-star-shape" transform="translate(480 150) scale(.35)"/>
+            <circle cx="138" cy="64" r="1.3"/>
+            <circle cx="235" cy="118" r=".9"/>
+            <circle cx="385" cy="120" r="1.1"/>
+            <circle cx="455" cy="160" r=".9"/>
+            <circle cx="280" cy="160" r=".8"/>
+            <circle cx="48" cy="96" r="1.2"/>
+        </g>
+        <g class="xin-game-floor">
+            <path d="M12 392 H638" fill="none" stroke="#20261d" stroke-width="2.2" opacity=".42"/>
+            <rect x="12" y="392" width="626" height="14" fill="url(#xin-game-floor-hatch)"/>
+            <path d="M12 434 H638" fill="none" stroke="#20261d" stroke-width="1" stroke-dasharray="2 10" opacity=".28"/>
+        </g>
+        <g class="xin-game-floor-stars" fill="#20261d" opacity=".32">
+            <use href="#xin-game-star-shape" transform="translate(82 424) scale(.5)"/>
+            <use href="#xin-game-star-shape" transform="translate(190 432) scale(.4)"/>
+            <use href="#xin-game-star-shape" transform="translate(300 416) scale(.55)"/>
+            <use href="#xin-game-star-shape" transform="translate(410 434) scale(.45)"/>
+            <use href="#xin-game-star-shape" transform="translate(520 424) scale(.5)"/>
+            <use href="#xin-game-star-shape" transform="translate(600 438) scale(.4)"/>
+            <circle cx="240" cy="428" r="1.2"/>
+            <circle cx="450" cy="414" r="1.1"/>
+        </g>
+        <g class="xin-game-supports">
+            <rect x="72" y="174" width="6" height="218" rx="2" fill="#e7ebdf" stroke="#20261d" stroke-width="2"/>
+            <rect x="127" y="226" width="6" height="166" rx="2" fill="#e7ebdf" stroke="#20261d" stroke-width="2"/>
+            <rect x="60" y="386" width="80" height="6" rx="2" fill="#1c201a"/>
+            <path d="M66 386 L75 378 L84 386 M121 386 L130 378 L139 386" fill="none" stroke="#1c201a" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="572" y="174" width="6" height="218" rx="2" fill="#e7ebdf" stroke="#20261d" stroke-width="2"/>
+            <rect x="517" y="226" width="6" height="166" rx="2" fill="#e7ebdf" stroke="#20261d" stroke-width="2"/>
+            <rect x="510" y="386" width="80" height="6" rx="2" fill="#1c201a"/>
+            <path d="M516 386 L525 378 L534 386 M571 386 L580 378 L589 386" fill="none" stroke="#1c201a" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g class="xin-game-mascot-ghosts" aria-hidden="true" transform="translate(325 285) scale(0.11) translate(-830 -1050)">
+            <g id="xin-game-ghost-left" class="xin-game-ghost" transform="translate(-681.82 0) rotate(-7 830 1050)">
                 <image href="/holiday/game-mascot.svg" x="0" y="0" width="1660" height="2433" filter="url(#xin-game-ghost-filter)"/>
             </g>
-            <g id="xin-game-ghost-right" class="xin-game-ghost" transform="translate(586.2 35) rotate(7 830 1050) translate(830 0) scale(-1 1) translate(-830 0)">
+            <g id="xin-game-ghost-right" class="xin-game-ghost" transform="translate(681.82 0) rotate(7 830 1050) translate(830 0) scale(-1 1) translate(-830 0)">
                 <image href="/holiday/game-mascot.svg" x="0" y="0" width="1660" height="2433" filter="url(#xin-game-ghost-filter)"/>
             </g>
         </g>
-        <g class="xin-game-lanes" fill="none" stroke="#20261d" stroke-width="5" stroke-linecap="round" opacity=".82">
-            <path d="M75 174 L240 250"/>
-            <path d="M575 174 L410 250"/>
-            <path d="M75 330 L240 350"/>
-            <path d="M575 330 L410 350"/>
-        </g>
-        <g class="xin-game-lanes-glow" fill="none" stroke="#e5eadc" stroke-width="1.4" stroke-dasharray="2 8" opacity=".35">
-            <path d="M75 174 L240 250"/>
-            <path d="M575 174 L410 250"/>
-            <path d="M75 330 L240 350"/>
-            <path d="M575 330 L410 350"/>
-        </g>
+        <g id="xin-game-conveyors"></g>
         <defs>
             <filter id="xin-game-ghost-filter" color-interpolation-filters="sRGB">
                 <feColorMatrix type="luminanceToAlpha" in="SourceGraphic" result="luma"/>
@@ -129,6 +166,12 @@
                 <feComposite in="color" in2="dark" operator="in" result="ghost"/>
                 <feComposite in="ghost" in2="SourceGraphic" operator="in"/>
             </filter>
+            <g id="xin-game-star-shape">
+                <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z"/>
+            </g>
+            <pattern id="xin-game-floor-hatch" width="26" height="14" patternUnits="userSpaceOnUse">
+                <path d="M4 12 L10 2" fill="none" stroke="#20261d" stroke-width="1.3" opacity=".35"/>
+            </pattern>
             <g id="xin-game-source">
                 <g transform="rotate(-13 0 1)">
                     <path d="M-33 -10 L-33 -41 Q-33 -54 0 -54 Q33 -54 33 -41 L33 -10 Z" fill="#d8dcd2" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
@@ -151,13 +194,14 @@
             <use href="#xin-game-source" transform="translate(611 330) scale(-1 1)"/>
         </g>
         <g id="xin-game-items"></g>
-        <g id="xin-game-mascot-host" transform="translate(325 118) scale(0.145) translate(-830 -99)"></g>
+        <g id="xin-game-mascot-host" transform="translate(325 285) scale(0.11) translate(-830 -1050)"></g>
     `;
 
     var DEVICE_HTML = '' +
         '<button class="xin-game-close" type="button" aria-label="Закрыть игру">×</button>' +
         '<div class="xin-game-scale">' +
             '<div class="xin-game-device">' +
+                '<div class="xin-game-case-line" aria-hidden="true"></div>' +
                 '<div class="xin-game-title">Змей ловит таланты</div>' +
                 '<button class="xin-game-topbtn xin-game-topbtn-1" id="xin-game-btn-start" type="button">' +
                     '<span class="xin-game-pill"></span><span class="xin-game-toplabel">Игра</span>' +
@@ -358,7 +402,7 @@
         setMessageHtml(
             '<div class="xin-game-msg-kicker">СЕКРЕТНЫЙ УРОВЕНЬ</div>' +
             '<div class="xin-game-msg-title">Готовим</div>' +
-            '<div class="xin-game-msg-text">лотки с талантами...</div>'
+            '<div class="xin-game-msg-text">конвейеры с талантами...</div>'
         );
         updateHud();
         updateMascot(performance.now());
@@ -775,11 +819,10 @@
         var bob = S.mode === 'playing'
             ? Math.sin(now / 340) * 5
             : 0;
-        var lift = (0.5 - S.poseLevel) * 70;
         var flip = -S.poseSide;
         var root =
             'translate(' + (S.poseSide * SIDE_SHIFT).toFixed(2) + ' ' +
-            (bob + lift).toFixed(2) + ') ' +
+            bob.toFixed(2) + ') ' +
             'rotate(' + (S.poseSide * 7).toFixed(2) + ' 830 1050) ' +
             'translate(830 0) scale(' + flip.toFixed(3) + ' 1) translate(-830 0)';
         S.mascotRoot.setAttribute('transform', root);
@@ -788,7 +831,7 @@
             S.ghostLeft.setAttribute(
                 'transform',
                 'translate(' + (-SIDE_SHIFT).toFixed(1) + ' ' +
-                    lift.toFixed(2) + ') rotate(-7 830 1050)'
+                    '0) rotate(-7 830 1050)'
             );
             S.ghostLeft.style.opacity = S.side === 'L' ? '0' : '';
         }
@@ -796,7 +839,7 @@
             S.ghostRight.setAttribute(
                 'transform',
                 'translate(' + SIDE_SHIFT.toFixed(1) + ' ' +
-                    lift.toFixed(2) + ') rotate(7 830 1050) ' +
+                    '0) rotate(7 830 1050) ' +
                     'translate(830 0) scale(-1 1) translate(-830 0)'
             );
             S.ghostRight.style.opacity = S.side === 'R' ? '0' : '';
@@ -806,14 +849,14 @@
             S.armLeft.setAttribute(
                 'transform',
                 'rotate(' +
-                    (-30 + 60 * S.poseLevel).toFixed(2) + ' 480 1280)'
+                    (-60 + 120 * S.poseLevel).toFixed(2) + ' 480 1280)'
             );
         }
         if (S.armRight) {
             S.armRight.setAttribute(
                 'transform',
                 'rotate(' +
-                    (30 - 60 * S.poseLevel).toFixed(2) + ' 1180 1280)'
+                    (60 - 120 * S.poseLevel).toFixed(2) + ' 1180 1280)'
             );
         }
         if (S.feathers) {
@@ -1139,6 +1182,51 @@
         }
     }
 
+    function buildConveyors(overlay) {
+        var layer = qs('#xin-game-conveyors', overlay);
+        if (!layer) return;
+        var out = '';
+        Object.keys(LANES).forEach(function (name) {
+            var lane = LANES[name];
+            var dx = lane.x1 - lane.x0;
+            var dy = lane.y1 - lane.y0;
+            var length = Math.sqrt(dx * dx + dy * dy) || 1;
+            var ux = dx / length;
+            var uy = dy / length;
+            var px = -uy;
+            var py = ux;
+            out += '<g class="xin-game-conveyor xin-game-conveyor-' + name + '">';
+            out += '<path d="M' + lane.x0 + ' ' + lane.y0 + ' L' + lane.x1 + ' ' + lane.y1 +
+                '" fill="none" stroke="#20261d" stroke-width="16" stroke-linecap="round"/>';
+            out += '<path d="M' + lane.x0 + ' ' + lane.y0 + ' L' + lane.x1 + ' ' + lane.y1 +
+                '" fill="none" stroke="#aab1a5" stroke-width="10" stroke-linecap="round"/>';
+            out += '<path d="M' + lane.x0 + ' ' + lane.y0 + ' L' + lane.x1 + ' ' + lane.y1 +
+                '" fill="none" stroke="#e5eadc" stroke-width="1.2" stroke-dasharray="2 9" opacity=".45"/>';
+            for (var d = 10; d < length - 10; d += 14) {
+                var cx = lane.x0 + ux * d;
+                var cy = lane.y0 + uy * d;
+                var half = 5.2;
+                out += '<path d="M' + (cx - px * half).toFixed(1) + ' ' +
+                    (cy - py * half).toFixed(1) + ' L' + (cx + px * half).toFixed(1) + ' ' +
+                    (cy + py * half).toFixed(1) +
+                    '" fill="none" stroke="#20261d" stroke-width="1.4" opacity=".5"/>';
+            }
+            [[lane.x0, lane.y0], [lane.x1, lane.y1]].forEach(function (point) {
+                var cx = point[0];
+                var cy = point[1];
+                out += '<circle cx="' + cx + '" cy="' + cy +
+                    '" r="8.6" fill="#e7ebdf" stroke="#20261d" stroke-width="2.4"/>';
+                out += '<circle cx="' + cx + '" cy="' + cy +
+                    '" r="3.2" fill="#20261d"/>';
+                out += '<path d="M' + (cx - 5.5) + ' ' + cy + ' H' + (cx + 5.5) +
+                    ' M' + cx + ' ' + (cy - 5.5) + ' V' + (cy + 5.5) +
+                    '" fill="none" stroke="#20261d" stroke-width="1.2" opacity=".55"/>';
+            });
+            out += '</g>';
+        });
+        layer.innerHTML = out;
+    }
+
     function open(options) {
         if (S.open || S.opening) return;
         var startInBoard = Boolean(options && options.board);
@@ -1162,6 +1250,7 @@
                 overlay.setAttribute('aria-label', 'Секретный уровень: Змей ловит таланты');
                 overlay.innerHTML = DEVICE_HTML;
                 document.body.appendChild(overlay);
+                buildConveyors(overlay);
 
                 S.overlay = overlay;
                 S.scale = qs('.xin-game-scale', overlay);
