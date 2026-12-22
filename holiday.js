@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v81';
+    window.__xinNYBuild = 'v82';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -631,7 +631,14 @@
             if (snowSpritesLight !== light || !snowSprites.length) buildSnowSprites();
             var w = window.innerWidth || snowCanvas.width;
             var h = window.innerHeight || snowCanvas.height;
-            snowCtx.clearRect(0, 0, w, h);
+            // Clear the whole backing store in physical pixels.  Clearing a
+            // CSS-sized rectangle under the DPR transform can leave a thin
+            // unpainted strip at the right edge when devicePixelRatio is
+            // fractional (1.25/1.5/etc.), where passing flakes accumulate.
+            snowCtx.save();
+            snowCtx.setTransform(1, 0, 0, 1, 0, 0);
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowCtx.restore();
             for (var i = 0; i < flakes.length; i++) {
                 var f = flakes[i];
                 f.y += f.s;
@@ -689,7 +696,10 @@
                 snowRaf = 0;
             }
             if (snowCtx && snowCanvas) {
+                snowCtx.save();
+                snowCtx.setTransform(1, 0, 0, 1, 0, 0);
                 snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                snowCtx.restore();
             }
         }
 
