@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v70';
+    var BUILD = 'v71';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -239,7 +239,7 @@
                 '<span class="xin-game-redarrow xin-game-redarrow-3" aria-hidden="true"></span>' +
                 '<span class="xin-game-redarrow xin-game-redarrow-4" aria-hidden="true"></span>' +
                 '<div class="xin-game-bottom-label">Игра на экране</div>' +
-                '<div class="xin-game-hint">← → — СТОРОНА · ↑ ↓ — ЭТАЖ</div>' +
+                '<div class="xin-game-hint">Управление на стрелочки</div>' +
             '</div>' +
         '</div>';
 
@@ -476,6 +476,7 @@
         S.side = side;
         addEvent();
         playClick();
+        updateMascot(performance.now());
     }
 
     function setLevel(level) {
@@ -484,6 +485,7 @@
         S.level = level;
         addEvent();
         playClick();
+        updateMascot(performance.now());
     }
 
     function spawnItem(item, elapsed) {
@@ -497,7 +499,8 @@
             s: item.s,
             lane: item.lane,
             type: item.type,
-            pts: item.pts
+            pts: item.pts,
+            lastStep: null
         };
         positionItem(S.active[item.idx], elapsed);
     }
@@ -506,6 +509,8 @@
         var lane = LANES[record.lane] || LANES.LT;
         var span = Math.max(1, record.a - record.s);
         var stepped = Math.floor(elapsed / ITEM_FRAME_MS) * ITEM_FRAME_MS;
+        if (record.lastStep === stepped) return;
+        record.lastStep = stepped;
         var progress = (stepped - record.s) / span;
         if (progress < 0) progress = 0;
         if (progress > 1) progress = 1;
@@ -901,7 +906,6 @@
     function frame(now) {
         if (!S.open) return;
         if (S.mode === 'playing') updateGame(now);
-        updateMascot(now);
         S.raf = window.requestAnimationFrame(frame);
     }
 
