@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v78';
+    var BUILD = 'v79';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -167,6 +167,24 @@
                 <feComposite in="color" in2="dark" operator="in" result="ghost"/>
                 <feComposite in="ghost" in2="SourceGraphic" operator="in"/>
             </filter>
+            <filter id="xin-game-mascot-ink" color-interpolation-filters="sRGB">
+                <feColorMatrix type="luminanceToAlpha" in="SourceGraphic" result="luma"/>
+                <feComponentTransfer in="luma" result="dark">
+                    <feFuncA type="table" tableValues="1 1 0.35 0 0 0"/>
+                </feComponentTransfer>
+                <feFlood flood-color="#0f130e" result="inkColor"/>
+                <feComposite in="inkColor" in2="dark" operator="in" result="ink"/>
+                <feComposite in="ink" in2="SourceGraphic" operator="in"/>
+            </filter>
+            <filter id="xin-game-chest-contour" color-interpolation-filters="sRGB">
+                <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="expanded"/>
+                <feFlood flood-color="#0f130e" result="outlineColor"/>
+                <feComposite in="outlineColor" in2="expanded" operator="in" result="outline"/>
+                <feMerge>
+                    <feMergeNode in="outline"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
             <g id="xin-game-star-shape">
                 <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z"/>
             </g>
@@ -175,17 +193,17 @@
             </pattern>
             <g id="xin-game-source">
                 <g transform="rotate(-13 0 1)">
-                    <path d="M-33 -10 L-33 -41 Q-33 -54 0 -54 Q33 -54 33 -41 L33 -10 Z" fill="#b68f5a" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
-                    <path d="M-25 -16 L-25 -38 Q-25 -46 0 -46 Q25 -46 25 -38 L25 -16 Z" fill="#d6bb86" stroke="#1c201a" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M-33 -10 L-33 -41 Q-33 -54 0 -54 Q33 -54 33 -41 L33 -10 Z" fill="#a7a58c" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M-25 -16 L-25 -38 Q-25 -46 0 -46 Q25 -46 25 -38 L25 -16 Z" fill="#d0cdb7" stroke="#1c201a" stroke-width="1.8" stroke-linejoin="round"/>
                     <path d="M-30 -24 H30" fill="none" stroke="#1c201a" stroke-width="2.2"/>
                 </g>
                 <ellipse cx="0" cy="0" rx="35" ry="13" fill="#1c201a"/>
-                <path d="M-36 4 L-36 34 Q-36 43 -27 43 L27 43 Q36 43 36 34 L36 4 Q0 -6 -36 4 Z" fill="#c6a56e" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M-36 4 L-36 34 Q-36 43 -27 43 L27 43 Q36 43 36 34 L36 4 Q0 -6 -36 4 Z" fill="#bbb89f" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M-22 5 V42 M22 5 V42" fill="none" stroke="#20251e" stroke-width="6"/>
                 <rect x="-10" y="6" width="20" height="15" rx="3" fill="#1c201a"/>
-                <circle cx="0" cy="12" r="2.6" fill="#f1e2c4"/>
-                <path d="M0 13 V18" stroke="#f1e2c4" stroke-width="2" stroke-linecap="round"/>
-                <path d="M-32 -2 Q0 -11 32 -2" fill="none" stroke="#f1e2c4" stroke-width="1.4" opacity=".55"/>
+                <circle cx="0" cy="12" r="2.6" fill="#e9e5d2"/>
+                <path d="M0 13 V18" stroke="#e9e5d2" stroke-width="2" stroke-linecap="round"/>
+                <path d="M-32 -2 Q0 -11 32 -2" fill="none" stroke="#e9e5d2" stroke-width="1.4" opacity=".55"/>
             </g>
         </defs>
         <g class="xin-game-source-layer">
@@ -1146,7 +1164,22 @@
             );
             var root = parsed.querySelector('#xin-game-mascot-root');
             if (!root) return false;
-            host.appendChild(document.importNode(root, true));
+            var mounted = document.importNode(root, true);
+            host.appendChild(mounted);
+            var contourPoints = mounted.querySelector('#xin-game-body-clip polygon');
+            if (contourPoints) {
+                var contour = document.createElementNS(
+                    'http://www.w3.org/2000/svg', 'polygon'
+                );
+                contour.setAttribute('class', 'xin-game-mascot-contour');
+                contour.setAttribute('points', contourPoints.getAttribute('points'));
+                contour.setAttribute('fill', 'none');
+                contour.setAttribute('stroke', '#0f130e');
+                contour.setAttribute('stroke-width', '40');
+                contour.setAttribute('stroke-linejoin', 'round');
+                contour.setAttribute('pointer-events', 'none');
+                mounted.appendChild(contour);
+            }
             return true;
         } catch (error) {
             return false;
