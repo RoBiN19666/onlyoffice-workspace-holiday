@@ -3,20 +3,21 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v57';
+    var BUILD = 'v58';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
     var PENDING_KEY = 'xinGamePending';
     var SVG_NS = 'http://www.w3.org/2000/svg';
+    var MASCOT_SVG_TEXT = null;
 
     // The four trays: two floors, two sides.  Each lane belongs to one of the
     // Foundation's four directions; the golden spiral is a rare bonus.
     var LANES = {
-        LT: { x0: 0, y0: 125, x1: 240, y1: 235 },
-        RT: { x0: 650, y0: 125, x1: 410, y1: 235 },
-        LB: { x0: 0, y0: 360, x1: 240, y1: 335 },
-        RB: { x0: 650, y0: 360, x1: 410, y1: 335 }
+        LT: { x0: 75, y0: 174, x1: 240, y1: 250 },
+        RT: { x0: 575, y0: 174, x1: 410, y1: 250 },
+        LB: { x0: 75, y0: 330, x1: 240, y1: 350 },
+        RB: { x0: 575, y0: 330, x1: 410, y1: 350 }
     };
 
     var S = {
@@ -69,99 +70,69 @@
     };
 
     var ITEM_MARKUP = {
-        star: '' +
-            '<path d="M0 -19 L5.6 -5.8 L19.9 -4.7 L8.9 4.5 L12.2 18.1 L0 10.3 L-12.2 18.1 L-8.9 4.5 L-19.9 -4.7 L-5.6 -5.8 Z" ' +
-            'fill="#c69e4b" stroke="#1b1e19" stroke-width="3" stroke-linejoin="round"/>',
+        star: '<path d="M0 -21 L6.2 -6.5 L21.9 -5.1 L9.8 5 L13.4 20 L0 11.4 L-13.4 20 L-9.8 5 L-21.9 -5.1 L-6.2 -6.5 Z" fill="#1c201a"/>' +
+            '<path d="M0 -12.5 L3.5 -4.2 L12.5 -3.2 L5.8 2.5 L7.8 11.3 L0 6.5 L-7.8 11.3 L-5.8 2.5 L-12.5 -3.2 L-3.5 -4.2 Z" fill="#b7beb1"/>',
         ball:
-            '<circle r="16" fill="#d9dfd2" stroke="#1b1e19" stroke-width="3"/>' +
-            '<path d="M-12 -9 C-4 -3 5 -3 12 -9 M-12 9 C-4 3 5 3 12 9 M0 -15 C-3 -5 -3 5 0 15" ' +
-            'fill="none" stroke="#1b1e19" stroke-width="2.2" stroke-linecap="round"/>' +
-            '<circle r="4.3" fill="#c69e4b" stroke="#1b1e19" stroke-width="2"/>',
+            '<circle r="18" fill="#eef1e8" stroke="#1c201a" stroke-width="3"/>' +
+            '<path d="M0 -8 L7.6 -2.5 L4.7 6.5 L-4.7 6.5 L-7.6 -2.5 Z" fill="#1c201a"/>' +
+            '<path d="M0 -8 L0 -18 M7.6 -2.5 L16.4 -5.8 M4.7 6.5 L11.6 14 M-4.7 6.5 L-11.6 14 M-7.6 -2.5 L-16.4 -5.8" ' +
+            'fill="none" stroke="#1c201a" stroke-width="2.2" stroke-linecap="round"/>',
         note:
-            '<path d="M-8 12 L-8 -11 L14 -17 L14 6" fill="none" stroke="#1b1e19" stroke-width="4" stroke-linejoin="round"/>' +
-            '<ellipse cx="-13" cy="14" rx="7" ry="5" fill="#c69e4b" stroke="#1b1e19" stroke-width="2.5"/>' +
-            '<ellipse cx="9" cy="8" rx="7" ry="5" fill="#c69e4b" stroke="#1b1e19" stroke-width="2.5"/>' +
-            '<path d="M-8 -11 L-8 -20 L14 -26 L14 -17" fill="none" stroke="#1b1e19" stroke-width="4"/>',
+            '<ellipse cx="-11" cy="13" rx="9" ry="6.7" transform="rotate(-18 -11 13)" fill="#1c201a"/>' +
+            '<path d="M-3 13 L-3 -18" fill="none" stroke="#1c201a" stroke-width="5.5" stroke-linecap="round"/>' +
+            '<path d="M-3 -18 C4 -14 10 -10 17 -6 L17 3 C10 -1 4 -4 -3 -6 Z" fill="#1c201a"/>',
         gem:
-            '<path d="M-16 7 L0 -19 L16 7 L0 19 Z" fill="#c69e4b" stroke="#1b1e19" stroke-width="3" stroke-linejoin="round"/>' +
-            '<path d="M-16 7 L0 2 L16 7 M0 -19 L0 2 M-8 -6 L0 2 L8 -6" ' +
-            'fill="none" stroke="#1b1e19" stroke-width="2" stroke-linejoin="round"/>',
+            '<path d="M-18 8 L0 -21 L18 8 L0 20 Z" fill="#1c201a" stroke="#1c201a" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M-18 8 L0 3 L18 8 M0 -21 L0 3 M-9 -7 L0 3 L9 -7" ' +
+            'fill="none" stroke="#b7beb1" stroke-width="2.2" stroke-linejoin="round"/>',
         spiral:
-            '<path d="M2 0 C2 -9 -9 -10 -9 0 C-9 11 8 11 8 0 C8 -15 -17 -15 -17 0 C-17 19 14 19 14 0" ' +
-            'fill="none" stroke="#1b1e19" stroke-width="8" stroke-linecap="round"/>' +
-            '<path d="M2 0 C2 -9 -9 -10 -9 0 C-9 11 8 11 8 0 C8 -15 -17 -15 -17 0 C-17 19 14 19 14 0" ' +
-            'fill="none" stroke="#c69e4b" stroke-width="4" stroke-linecap="round"/>'
+            '<path d="M2 0 C2 -10 -10 -11 -10 0 C-10 12 9 12 9 0 C9 -17 -19 -17 -19 0 C-19 21 15 21 15 0" ' +
+            'fill="none" stroke="#1c201a" stroke-width="5.5" stroke-linecap="round"/>'
     };
 
-    var STATIC_SVG = '' +
-        '<g class="xin-game-watermark" opacity=".12" fill="none" stroke="#35422f" stroke-width="2.2" stroke-linecap="round">' +
-            '<path d="M345 217 C447 222 444 320 345 320 C198 320 208 160 345 160 C507 160 522 360 345 365 C122 370 111 95 345 95"/>' +
-        '</g>' +
-        '<g class="xin-game-lanes" fill="none" stroke="#232b20" stroke-width="4" stroke-linecap="round" opacity=".30">' +
-            '<path d="M0 125 L240 235"/>' +
-            '<path d="M650 125 L410 235"/>' +
-            '<path d="M0 360 L240 335"/>' +
-            '<path d="M650 360 L410 335"/>' +
-        '</g>' +
-        '<g class="xin-game-lanes-glow" fill="none" stroke="#eef2e6" stroke-width="1.5" stroke-dasharray="3 9" opacity=".38">' +
-            '<path d="M0 125 L240 235"/>' +
-            '<path d="M650 125 L410 235"/>' +
-            '<path d="M0 360 L240 335"/>' +
-            '<path d="M650 360 L410 335"/>' +
-        '</g>' +
-        '<g id="xin-game-target" opacity="0">' +
-            '<circle r="25" fill="none" stroke="#c19a4c" stroke-width="3" stroke-dasharray="6 6"/>' +
-            '<circle r="4" fill="#c19a4c"/>' +
-        '</g>' +
-        '<g id="xin-game-items"></g>' +
-        '<g id="xin-game-mascot">' +
-            '<g id="xin-game-mascot-root">' +
-                '<g id="xin-game-ribbons">' +
-                    '<path d="M318 383 C291 396 276 412 284 434" fill="none" stroke="#1b1e19" stroke-width="12" stroke-linecap="round"/>' +
-                    '<path d="M318 383 C291 396 276 412 284 434" fill="none" stroke="#c39a4a" stroke-width="6" stroke-linecap="round"/>' +
-                    '<path d="M324 386 C311 402 313 418 327 434" fill="none" stroke="#1b1e19" stroke-width="12" stroke-linecap="round"/>' +
-                    '<path d="M324 386 C311 402 313 418 327 434" fill="none" stroke="#a13a31" stroke-width="6" stroke-linecap="round"/>' +
-                    '<path d="M331 384 C346 401 352 416 342 434" fill="none" stroke="#1b1e19" stroke-width="12" stroke-linecap="round"/>' +
-                    '<path d="M331 384 C346 401 352 416 342 434" fill="none" stroke="#4e9089" stroke-width="6" stroke-linecap="round"/>' +
-                    '<path d="M336 381 C363 391 379 408 375 428" fill="none" stroke="#1b1e19" stroke-width="12" stroke-linecap="round"/>' +
-                    '<path d="M336 381 C363 391 379 408 375 428" fill="none" stroke="#7187a8" stroke-width="6" stroke-linecap="round"/>' +
-                '</g>' +
-                '<g id="xin-game-arm-left" transform="translate(264 284) rotate(-20)">' +
-                    '<path d="M0 0 C-18 4 -36 14 -50 28" fill="none" stroke="#1b1e19" stroke-width="14" stroke-linecap="round"/>' +
-                    '<path d="M0 0 C-18 4 -36 14 -50 28" fill="none" stroke="#c39a4a" stroke-width="8" stroke-linecap="round"/>' +
-                    '<circle cx="-54" cy="30" r="11" fill="#c39a4a" stroke="#1b1e19" stroke-width="4"/>' +
-                '</g>' +
-                '<g id="xin-game-arm-right" transform="translate(386 284) rotate(20)">' +
-                    '<path d="M0 0 C18 4 36 14 50 28" fill="none" stroke="#1b1e19" stroke-width="14" stroke-linecap="round"/>' +
-                    '<path d="M0 0 C18 4 36 14 50 28" fill="none" stroke="#c39a4a" stroke-width="8" stroke-linecap="round"/>' +
-                    '<circle cx="54" cy="30" r="11" fill="#c39a4a" stroke="#1b1e19" stroke-width="4"/>' +
-                '</g>' +
-                '<g id="xin-game-body">' +
-                    '<path d="M325 185 L400 284 L325 385 L250 284 Z" fill="#d5dbce" stroke="#1b1e19" stroke-width="5" stroke-linejoin="round"/>' +
-                    '<path d="M325 189 L325 382" fill="none" stroke="#1b1e19" stroke-width="2" opacity=".30"/>' +
-                    '<path d="M274 231 C281 215 296 210 307 221 C299 232 287 242 274 244 Z" fill="#b97630" stroke="#1b1e19" stroke-width="3.5" stroke-linejoin="round"/>' +
-                    '<path d="M344 214 C359 207 377 218 382 234 C369 243 353 237 344 228 Z" fill="#9d3b33" stroke="#1b1e19" stroke-width="3.5" stroke-linejoin="round"/>' +
-                    '<path d="M269 311 C283 300 296 305 301 316 C291 327 279 331 268 328 Z" fill="#4e9089" stroke="#1b1e19" stroke-width="3.5" stroke-linejoin="round"/>' +
-                    '<circle cx="360" cy="321" r="14" fill="#7187a8" stroke="#1b1e19" stroke-width="3.5"/>' +
-                    '<circle cx="360" cy="321" r="5" fill="#d5dbce" opacity=".85"/>' +
-                    '<circle cx="289" cy="256" r="16" fill="#eef1e8" stroke="#1b1e19" stroke-width="5"/>' +
-                    '<circle cx="361" cy="256" r="16" fill="#eef1e8" stroke="#1b1e19" stroke-width="5"/>' +
-                    '<circle cx="292" cy="258" r="7" fill="#161a15"/>' +
-                    '<circle cx="364" cy="258" r="7" fill="#161a15"/>' +
-                    '<circle cx="295" cy="255" r="2.4" fill="#f2f3ec"/>' +
-                    '<circle cx="367" cy="255" r="2.4" fill="#f2f3ec"/>' +
-                    '<path d="M299 288 Q325 279 351 288 Q344 322 325 326 Q306 322 299 288 Z" fill="#8d2923" stroke="#1b1e19" stroke-width="4" stroke-linejoin="round"/>' +
-                    '<path d="M303 290 Q325 283 347 290 Q335 299 325 297 Q315 299 303 290 Z" fill="#eef1e8"/>' +
-                    '<path d="M313 318 Q325 312 337 318" fill="none" stroke="#5a1d1a" stroke-width="2.4" stroke-linecap="round"/>' +
-                '</g>' +
-                '<g id="xin-game-feathers">' +
-                    '<path d="M323 186 C298 171 282 151 278 128 C299 135 316 155 327 181 Z" fill="#4e9089" stroke="#1b1e19" stroke-width="3.5" stroke-linejoin="round"/>' +
-                    '<path d="M326 186 C314 153 311 126 318 105 C334 121 342 153 334 184 Z" fill="#c07a33" stroke="#1b1e19" stroke-width="3.5" stroke-linejoin="round"/>' +
-                    '<path d="M330 186 C343 154 354 128 370 112 C376 138 360 168 339 186 Z" fill="#9d3b33" stroke="#1b1e19" stroke-width="3.5" stroke-linejoin="round"/>' +
-                    '<path d="M335 183 C353 155 371 139 390 131 C388 154 367 176 342 187 Z" fill="#7187a8" stroke="#1b1e19" stroke-width="3.5" stroke-linejoin="round"/>' +
-                '</g>' +
-            '</g>' +
-        '</g>';
+    var STATIC_SVG = `
+        <g class="xin-game-watermark" opacity=".13" fill="none" stroke="#252c21" stroke-width="2.2" stroke-linecap="round">
+            <path d="M345 217 C447 222 444 320 345 320 C198 320 208 160 345 160 C507 160 522 360 345 365 C122 370 111 95 345 95"/>
+        </g>
+        <g class="xin-game-lanes" fill="none" stroke="#20261d" stroke-width="5" stroke-linecap="round" opacity=".82">
+            <path d="M75 174 L240 250"/>
+            <path d="M575 174 L410 250"/>
+            <path d="M75 330 L240 350"/>
+            <path d="M575 330 L410 350"/>
+        </g>
+        <g class="xin-game-lanes-glow" fill="none" stroke="#e5eadc" stroke-width="1.4" stroke-dasharray="2 8" opacity=".35">
+            <path d="M75 174 L240 250"/>
+            <path d="M575 174 L410 250"/>
+            <path d="M75 330 L240 350"/>
+            <path d="M575 330 L410 350"/>
+        </g>
+        <defs>
+            <g id="xin-game-hen">
+                <path d="M4 34 C-2 29 -4 21 -1 13 C4 18 7 23 9 28 C10 20 12 14 15 9 C17 15 18 21 18 28 Z" fill="#eef1e8" stroke="#1c201a" stroke-width="2.6" stroke-linejoin="round"/>
+                <ellipse cx="28" cy="29" rx="18" ry="14" fill="#eef1e8" stroke="#1c201a" stroke-width="2.6"/>
+                <path d="M39 28 C37 18 42 10 49 9 C55 8 60 13 59 19 C55 24 49 27 43 29 Z" fill="#eef1e8" stroke="#1c201a" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M58 17 L67 20 L58 23 Z" fill="#1c201a"/>
+                <path d="M46 9 C44 5 48 3 49 7 C50 2 55 3 53 8 C56 4 60 6 57 10 Z" fill="#1c201a"/>
+                <circle cx="52" cy="16" r="2.4" fill="#1c201a"/>
+                <path d="M19 27 C24 23 31 24 35 28 C30 32 23 32 19 27 Z" fill="#1c201a"/>
+                <path d="M29 42 L29 50 M35 42 L35 50" stroke="#1c201a" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+        </defs>
+        <g class="xin-game-hen-layer">
+            <use href="#xin-game-hen" transform="translate(15 153) scale(.95)"/>
+            <use href="#xin-game-hen" transform="translate(15 309) scale(.95)"/>
+            <g transform="translate(650 0) scale(-1 1)">
+                <use href="#xin-game-hen" transform="translate(15 153) scale(.95)"/>
+                <use href="#xin-game-hen" transform="translate(15 309) scale(.95)"/>
+            </g>
+        </g>
+        <g id="xin-game-target" opacity="0">
+            <circle r="25" fill="none" stroke="#171c14" stroke-width="3" stroke-dasharray="6 5"/>
+            <circle r="3.5" fill="#171c14"/>
+        </g>
+        <g id="xin-game-items"></g>
+        <g id="xin-game-mascot-host" transform="translate(325 118) scale(0.145) translate(-830 -99)"></g>
+    `;
 
     var DEVICE_HTML = '' +
         '<button class="xin-game-close" type="button" aria-label="Закрыть игру">×</button>' +
@@ -722,42 +693,44 @@
         S.poseLevel += (targetLevel - S.poseLevel) * 0.23;
 
         var bob = S.mode === 'playing'
-            ? Math.sin(now / 340) * 1.6
+            ? Math.sin(now / 340) * 5
             : 0;
+        var lift = (0.5 - S.poseLevel) * 70;
         var root =
-            'translate(' + (S.poseSide * 8).toFixed(2) + ' ' + bob.toFixed(2) + ') ' +
-            'rotate(' + (S.poseSide * 7).toFixed(2) + ' 325 285)';
+            'translate(' + (S.poseSide * 46).toFixed(2) + ' ' +
+            (bob + lift).toFixed(2) + ') ' +
+            'rotate(' + (S.poseSide * 7).toFixed(2) + ' 830 1050)';
         S.mascotRoot.setAttribute('transform', root);
 
         if (S.armLeft) {
             S.armLeft.setAttribute(
                 'transform',
-                'translate(264 284) rotate(' +
-                    (-20 + 100 * S.poseLevel).toFixed(2) + ')'
+                'rotate(' +
+                    (-30 + 60 * S.poseLevel).toFixed(2) + ' 480 1280)'
             );
         }
         if (S.armRight) {
             S.armRight.setAttribute(
                 'transform',
-                'translate(386 284) rotate(' +
-                    (20 - 100 * S.poseLevel).toFixed(2) + ')'
+                'rotate(' +
+                    (30 - 60 * S.poseLevel).toFixed(2) + ' 1180 1280)'
             );
         }
         if (S.feathers) {
             S.feathers.setAttribute(
                 'transform',
-                'rotate(' + (Math.sin(now / 620) * 2.2).toFixed(2) + ' 325 185)'
+                'rotate(' + (Math.sin(now / 620) * 2.2).toFixed(2) + ' 830 380)'
             );
         }
         if (S.ribbons) {
             S.ribbons.setAttribute(
                 'transform',
-                'rotate(' + (Math.sin(now / 760 + 0.7) * -2.6).toFixed(2) + ' 325 382)'
+                'rotate(' + (Math.sin(now / 760 + 0.7) * -2.6).toFixed(2) + ' 830 1770)'
             );
         }
         if (S.target) {
             var x = 325 + S.poseSide * 85;
-            var y = 335 - S.poseLevel * 100;
+            var y = 350 - S.poseLevel * 100;
             S.target.setAttribute(
                 'transform',
                 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')'
@@ -1006,8 +979,8 @@
         S.mascotRoot = qs('#xin-game-mascot-root', S.overlay);
         S.armLeft = qs('#xin-game-arm-left', S.overlay);
         S.armRight = qs('#xin-game-arm-right', S.overlay);
-        S.feathers = qs('#xin-game-feathers', S.overlay);
-        S.ribbons = qs('#xin-game-ribbons', S.overlay);
+        S.feathers = qs('#xin-game-art-top', S.overlay);
+        S.ribbons = qs('#xin-game-art-bottom', S.overlay);
         S.target = qs('#xin-game-target', S.overlay);
         S.itemsLayer = qs('#xin-game-items', S.overlay);
 
@@ -1027,59 +1000,105 @@
         });
     }
 
+    function loadMascotAsset(done) {
+        if (MASCOT_SVG_TEXT) {
+            done(true);
+            return;
+        }
+        window.fetch('/holiday/game-mascot.svg', {
+            credentials: 'same-origin'
+        }).then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.text();
+        }).then(function (text) {
+            MASCOT_SVG_TEXT = text;
+            done(true);
+        }).catch(function () {
+            done(false);
+        });
+    }
+
+    function mountMascot(overlay) {
+        if (!MASCOT_SVG_TEXT) return false;
+        var host = qs('#xin-game-mascot-host', overlay);
+        if (!host) return false;
+        try {
+            var parsed = new DOMParser().parseFromString(
+                MASCOT_SVG_TEXT, 'image/svg+xml'
+            );
+            var root = parsed.querySelector('#xin-game-mascot-root');
+            if (!root) return false;
+            host.appendChild(document.importNode(root, true));
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
     function open() {
         if (S.open || S.opening) return;
         S.opening = true;
         ensureCss(function () {
-            S.opening = false;
-            if (S.open) return;
+            loadMascotAsset(function (assetOk) {
+                S.opening = false;
+                if (S.open) return;
 
-            try {
-                S.soundOn =
-                    window.localStorage.getItem('xinGameSound') !== '0';
-            } catch (error) {
-                S.soundOn = true;
-            }
+                try {
+                    S.soundOn =
+                        window.localStorage.getItem('xinGameSound') !== '0';
+                } catch (error) {
+                    S.soundOn = true;
+                }
 
-            var overlay = document.createElement('div');
-            overlay.className = 'xin-game-overlay';
-            overlay.setAttribute('role', 'dialog');
-            overlay.setAttribute('aria-modal', 'true');
-            overlay.setAttribute('aria-label', 'Секретный уровень: Змей ловит таланты');
-            overlay.innerHTML = DEVICE_HTML;
-            document.body.appendChild(overlay);
+                var overlay = document.createElement('div');
+                overlay.className = 'xin-game-overlay';
+                overlay.setAttribute('role', 'dialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.setAttribute('aria-label', 'Секретный уровень: Змей ловит таланты');
+                overlay.innerHTML = DEVICE_HTML;
+                document.body.appendChild(overlay);
 
-            S.overlay = overlay;
-            S.scale = qs('.xin-game-scale', overlay);
-            S.device = qs('.xin-game-device', overlay);
-            S.screen = qs('#xin-game-screen', overlay);
-            S.message = qs('#xin-game-message', overlay);
-            S.startBtn = qs('#xin-game-btn-start', overlay);
-            S.lastFocus = document.activeElement;
-            S.previousBodyOverflow = document.body.style.overflow;
-            S.previousHtmlOverflow = document.documentElement.style.overflow;
-            document.body.style.overflow = 'hidden';
-            document.documentElement.style.overflow = 'hidden';
+                S.overlay = overlay;
+                S.scale = qs('.xin-game-scale', overlay);
+                S.device = qs('.xin-game-device', overlay);
+                S.screen = qs('#xin-game-screen', overlay);
+                S.message = qs('#xin-game-message', overlay);
+                S.startBtn = qs('#xin-game-btn-start', overlay);
+                S.lastFocus = document.activeElement;
+                S.previousBodyOverflow = document.body.style.overflow;
+                S.previousHtmlOverflow = document.documentElement.style.overflow;
+                document.body.style.overflow = 'hidden';
+                document.documentElement.style.overflow = 'hidden';
 
-            bind();
-            updateSoundButton();
-            fit();
-            window.addEventListener('resize', fit);
-            document.addEventListener('keydown', onKeyDown);
+                mountMascot(overlay);
+                bind();
+                updateSoundButton();
+                fit();
+                window.addEventListener('resize', fit);
+                document.addEventListener('keydown', onKeyDown);
 
-            S.open = true;
-            S.mode = 'idle';
-            S.ending = false;
-            S.score = 0;
-            S.misses = 0;
-            S.side = 'L';
-            S.level = 'B';
-            S.poseSide = -1;
-            S.poseLevel = 0;
-            updateHud();
-            updateMascot(performance.now());
-            showStartScreen();
-            S.raf = window.requestAnimationFrame(frame);
+                S.open = true;
+                S.mode = 'idle';
+                S.ending = false;
+                S.score = 0;
+                S.misses = 0;
+                S.side = 'L';
+                S.level = 'B';
+                S.poseSide = -1;
+                S.poseLevel = 0;
+                updateHud();
+                updateMascot(performance.now());
+                showStartScreen();
+                if (!assetOk) {
+                    setMessageHtml(
+                        '<div class="xin-game-msg-kicker">СЕКРЕТНЫЙ УРОВЕНЬ</div>' +
+                        '<div class="xin-game-msg-title">Ошибка</div>' +
+                        '<div class="xin-game-msg-text">Не удалось загрузить змея.</div>' +
+                        '<div class="xin-game-msg-hint">Обновите страницу и попробуйте снова</div>'
+                    );
+                }
+                S.raf = window.requestAnimationFrame(frame);
+            });
         });
     }
 

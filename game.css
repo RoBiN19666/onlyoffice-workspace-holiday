@@ -96,6 +96,10 @@
     inset: 0;
 }
 
+#xin-game-mascot-host {
+    filter: grayscale(1) contrast(1.25) brightness(1.04);
+}
+
 .xin-game-hud {
     position: absolute;
     inset: 0;
