@@ -163,7 +163,6 @@
     padding: 20px 28px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity .15s ease;
 }
 
 .xin-game-screen.is-playing .xin-game-hud {
@@ -744,17 +743,6 @@
 
 .xin-game-close:hover {
     background: #fff;
-}
-
-.xin-game-device.is-miss {
-    animation: xin-game-shake .24s ease;
-}
-
-@keyframes xin-game-shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    50% { transform: translateX(5px); }
-    75% { transform: translateX(-3px); }
 }
 
 .xin-game-sr {

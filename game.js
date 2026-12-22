@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v69';
+    var BUILD = 'v70';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -11,6 +11,7 @@
     var SVG_NS = 'http://www.w3.org/2000/svg';
     var MASCOT_SVG_TEXT = null;
     var SIDE_SHIFT = 681.82;
+    var ITEM_FRAME_MS = 90;
 
     // The four conveyors: two floors, two sides.  Each lane belongs to one of the
     // Foundation's four directions; the golden spiral is a rare bonus.
@@ -99,7 +100,7 @@
         <g class="xin-game-watermark" opacity=".13" fill="none" stroke="#252c21" stroke-width="2.2" stroke-linecap="round">
             <path d="M345 217 C447 222 444 320 345 320 C198 320 208 160 345 160 C507 160 522 360 345 365 C122 370 111 95 345 95"/>
         </g>
-        <g class="xin-game-stars" fill="#20261d" opacity=".28">
+        <g class="xin-game-stars" fill="#9a8550" opacity=".42">
             <use href="#xin-game-star-shape" transform="translate(110 112) scale(.55)"/>
             <use href="#xin-game-star-shape" transform="translate(150 140) scale(.38)"/>
             <use href="#xin-game-star-shape" transform="translate(205 96) scale(.5)"/>
@@ -123,11 +124,11 @@
             <circle cx="48" cy="96" r="1.2"/>
         </g>
         <g class="xin-game-floor">
-            <path d="M12 392 H638" fill="none" stroke="#20261d" stroke-width="2.2" opacity=".42"/>
+            <path d="M12 392 H638" fill="none" stroke="#5c7860" stroke-width="2.2" opacity=".5"/>
             <rect x="12" y="392" width="626" height="14" fill="url(#xin-game-floor-hatch)"/>
-            <path d="M12 434 H638" fill="none" stroke="#20261d" stroke-width="1" stroke-dasharray="2 10" opacity=".28"/>
+            <path d="M12 434 H638" fill="none" stroke="#5c7860" stroke-width="1" stroke-dasharray="2 10" opacity=".36"/>
         </g>
-        <g class="xin-game-floor-stars" fill="#20261d" opacity=".32">
+        <g class="xin-game-floor-stars" fill="#5c7860" opacity=".42">
             <use href="#xin-game-star-shape" transform="translate(82 424) scale(.5)"/>
             <use href="#xin-game-star-shape" transform="translate(190 432) scale(.4)"/>
             <use href="#xin-game-star-shape" transform="translate(300 416) scale(.55)"/>
@@ -170,21 +171,21 @@
                 <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z"/>
             </g>
             <pattern id="xin-game-floor-hatch" width="26" height="14" patternUnits="userSpaceOnUse">
-                <path d="M4 12 L10 2" fill="none" stroke="#20261d" stroke-width="1.3" opacity=".35"/>
+                <path d="M4 12 L10 2" fill="none" stroke="#5c7860" stroke-width="1.3" opacity=".42"/>
             </pattern>
             <g id="xin-game-source">
                 <g transform="rotate(-13 0 1)">
-                    <path d="M-33 -10 L-33 -41 Q-33 -54 0 -54 Q33 -54 33 -41 L33 -10 Z" fill="#d8dcd2" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
-                    <path d="M-25 -16 L-25 -38 Q-25 -46 0 -46 Q25 -46 25 -38 L25 -16 Z" fill="#f4f6f0" stroke="#1c201a" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M-33 -10 L-33 -41 Q-33 -54 0 -54 Q33 -54 33 -41 L33 -10 Z" fill="#b68f5a" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M-25 -16 L-25 -38 Q-25 -46 0 -46 Q25 -46 25 -38 L25 -16 Z" fill="#d6bb86" stroke="#1c201a" stroke-width="1.8" stroke-linejoin="round"/>
                     <path d="M-30 -24 H30" fill="none" stroke="#1c201a" stroke-width="2.2"/>
                 </g>
                 <ellipse cx="0" cy="0" rx="35" ry="13" fill="#1c201a"/>
-                <path d="M-36 4 L-36 34 Q-36 43 -27 43 L27 43 Q36 43 36 34 L36 4 Q0 -6 -36 4 Z" fill="#eef1e8" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M-36 4 L-36 34 Q-36 43 -27 43 L27 43 Q36 43 36 34 L36 4 Q0 -6 -36 4 Z" fill="#c6a56e" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M-22 5 V42 M22 5 V42" fill="none" stroke="#20251e" stroke-width="6"/>
                 <rect x="-10" y="6" width="20" height="15" rx="3" fill="#1c201a"/>
-                <circle cx="0" cy="12" r="2.6" fill="#eef1e8"/>
-                <path d="M0 13 V18" stroke="#eef1e8" stroke-width="2" stroke-linecap="round"/>
-                <path d="M-32 -2 Q0 -11 32 -2" fill="none" stroke="#eef1e8" stroke-width="1.4" opacity=".55"/>
+                <circle cx="0" cy="12" r="2.6" fill="#f1e2c4"/>
+                <path d="M0 13 V18" stroke="#f1e2c4" stroke-width="2" stroke-linecap="round"/>
+                <path d="M-32 -2 Q0 -11 32 -2" fill="none" stroke="#f1e2c4" stroke-width="1.4" opacity=".55"/>
             </g>
         </defs>
         <g class="xin-game-source-layer">
@@ -496,8 +497,7 @@
             s: item.s,
             lane: item.lane,
             type: item.type,
-            pts: item.pts,
-            spin: (item.idx * 37) % 360
+            pts: item.pts
         };
         positionItem(S.active[item.idx], elapsed);
     }
@@ -505,16 +505,15 @@
     function positionItem(record, elapsed) {
         var lane = LANES[record.lane] || LANES.LT;
         var span = Math.max(1, record.a - record.s);
-        var progress = (elapsed - record.s) / span;
+        var stepped = Math.floor(elapsed / ITEM_FRAME_MS) * ITEM_FRAME_MS;
+        var progress = (stepped - record.s) / span;
         if (progress < 0) progress = 0;
         if (progress > 1) progress = 1;
         var x = lane.x0 + (lane.x1 - lane.x0) * progress;
         var y = lane.y0 + (lane.y1 - lane.y0) * progress;
-        var spin = record.spin + (record.lane.charAt(0) === 'L' ? 1 : -1) * elapsed * 0.16;
         record.el.setAttribute(
             'transform',
-            'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' +
-                spin.toFixed(1) + ')'
+            'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'
         );
     }
 
@@ -522,14 +521,6 @@
         if (record && record.el && record.el.parentNode) {
             record.el.parentNode.removeChild(record.el);
         }
-    }
-
-    function shake() {
-        if (!S.device) return;
-        S.device.classList.remove('is-miss');
-        // restart the CSS animation
-        void S.device.offsetWidth;
-        S.device.classList.add('is-miss');
     }
 
     function finishGame(endMs) {
@@ -814,34 +805,19 @@
         var targetSide = S.side === 'L' ? -1 : 1;
         var targetLevel = S.level === 'T' ? 1 : 0;
         S.poseSide = targetSide;
-        S.poseLevel += (targetLevel - S.poseLevel) * 0.23;
-
-        var bob = S.mode === 'playing'
-            ? Math.sin(now / 340) * 5
-            : 0;
+        S.poseLevel = targetLevel;
         var flip = -S.poseSide;
         var root =
             'translate(' + (S.poseSide * SIDE_SHIFT).toFixed(2) + ' ' +
-            bob.toFixed(2) + ') ' +
+            '0) ' +
             'rotate(' + (S.poseSide * 7).toFixed(2) + ' 830 1050) ' +
             'translate(830 0) scale(' + flip.toFixed(3) + ' 1) translate(-830 0)';
         S.mascotRoot.setAttribute('transform', root);
 
         if (S.ghostLeft) {
-            S.ghostLeft.setAttribute(
-                'transform',
-                'translate(' + (-SIDE_SHIFT).toFixed(1) + ' ' +
-                    '0) rotate(-7 830 1050)'
-            );
             S.ghostLeft.style.opacity = S.side === 'L' ? '0' : '';
         }
         if (S.ghostRight) {
-            S.ghostRight.setAttribute(
-                'transform',
-                'translate(' + SIDE_SHIFT.toFixed(1) + ' ' +
-                    '0) rotate(7 830 1050) ' +
-                    'translate(830 0) scale(-1 1) translate(-830 0)'
-            );
             S.ghostRight.style.opacity = S.side === 'R' ? '0' : '';
         }
 
@@ -857,18 +833,6 @@
                 'transform',
                 'rotate(' +
                     (60 - 120 * S.poseLevel).toFixed(2) + ' 1180 1280)'
-            );
-        }
-        if (S.feathers) {
-            S.feathers.setAttribute(
-                'transform',
-                'rotate(' + (Math.sin(now / 620) * 2.2).toFixed(2) + ' 830 380)'
-            );
-        }
-        if (S.ribbons) {
-            S.ribbons.setAttribute(
-                'transform',
-                'rotate(' + (Math.sin(now / 760 + 0.7) * -2.6).toFixed(2) + ' 830 1770)'
             );
         }
         if (S.target) {
@@ -919,7 +883,6 @@
                 playCatch(item.type);
             } else {
                 S.misses += 1;
-                shake();
                 playMiss();
             }
             updateHud();
