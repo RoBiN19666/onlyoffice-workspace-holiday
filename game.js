@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v61';
+    var BUILD = 'v62';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -525,7 +525,7 @@
 
         if (authRequired) {
             authHint =
-                '<div class="xin-game-msg-auth">Войдите в портал под своей учётной записью — и рекорд попадёт в таблицу рекордов.</div>';
+                '<div class="xin-game-msg-auth">Войдите в портал под своей учётной записью — рекорд сохранится в таблице рейтинга.</div>';
         } else if (saved) {
             authHint =
                 '<div class="xin-game-msg-small xin-game-msg-good">' +
