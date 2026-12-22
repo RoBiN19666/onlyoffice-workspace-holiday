@@ -610,11 +610,13 @@ html.xin-off #xin-mascot-string { display: none; }
 
 /* --- compact mode: phones and short browser windows ---
    The desktop decoration stays untouched.  On compact screens the login
-   scene, the big tree and the garland are removed so they cannot cover the
-   portal header, login fields or file lists; snow, the toggles and the
-   records button remain. */
+   scene and the big tree are removed so they cannot cover the portal
+   header, login fields or file lists; snow, the toggles, the records
+   button and the garland remain.  The garland is shown only when the
+   separate portal mobile layer is active
+   (html.oom-mobile.oom-garland-ready), because that layer reserves a
+   26px strip above its header for it. */
 @media (max-width: 1023px), (max-height: 540px) {
-  #xin-garland,
   .xin-tree,
   #xin-auth-field,
   #xin-auth-rabbit,
@@ -623,6 +625,14 @@ html.xin-off #xin-mascot-string { display: none; }
   #xin-mascot-wrap,
   #xin-mascot-string {
     display: none !important;
+  }
+
+  #xin-garland {
+    display: none !important;
+  }
+  html.oom-mobile.oom-garland-ready.xin-compact:not(.xin-off) #xin-garland {
+    display: block !important;
+    top: env(safe-area-inset-top, 0px);
   }
 
   #xin-snow {

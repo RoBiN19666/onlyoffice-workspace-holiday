@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v83';
+    window.__xinNYBuild = 'v84';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -809,7 +809,6 @@
             bulbEls = garland.querySelectorAll('.xin-bulb');
         }
         function buildGarland() {
-            if (compact) return;
             if (garland) return;
             garland = document.createElement('div');
             garland.id = 'xin-garland';
@@ -1450,8 +1449,8 @@
         }
         function ensureDecoration() {
             if (!enabled) return;
+            buildGarland();
             if (!compact) {
-                buildGarland();
                 if (!isEditor && !isDocSpace && !isShareWindow && !editorContext) buildTree();
                 if (isAuth) {
                     buildAuthWish();
@@ -1464,7 +1463,7 @@
                 !(isAuth && compact)) {
                 startSnow();
             }
-            if (!compact) startFx();
+            startFx();
         }
         function removeDecoration() {
             stopSnow();
