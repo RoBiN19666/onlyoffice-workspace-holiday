@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v60';
+    var BUILD = 'v61';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -109,24 +109,33 @@
             <path d="M575 330 L410 350"/>
         </g>
         <defs>
-            <g id="xin-game-hen">
-                <path d="M4 34 C-2 29 -4 21 -1 13 C4 18 7 23 9 28 C10 20 12 14 15 9 C17 15 18 21 18 28 Z" fill="#eef1e8" stroke="#1c201a" stroke-width="2.6" stroke-linejoin="round"/>
-                <ellipse cx="28" cy="29" rx="18" ry="14" fill="#eef1e8" stroke="#1c201a" stroke-width="2.6"/>
-                <path d="M39 28 C37 18 42 10 49 9 C55 8 60 13 59 19 C55 24 49 27 43 29 Z" fill="#eef1e8" stroke="#1c201a" stroke-width="2.6" stroke-linejoin="round"/>
-                <path d="M58 17 L67 20 L58 23 Z" fill="#1c201a"/>
-                <path d="M46 9 C44 5 48 3 49 7 C50 2 55 3 53 8 C56 4 60 6 57 10 Z" fill="#1c201a"/>
-                <circle cx="52" cy="16" r="2.4" fill="#1c201a"/>
-                <path d="M19 27 C24 23 31 24 35 28 C30 32 23 32 19 27 Z" fill="#1c201a"/>
-                <path d="M29 42 L29 50 M35 42 L35 50" stroke="#1c201a" stroke-width="2.4" stroke-linecap="round"/>
+            <g id="xin-game-source">
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <g stroke="#1c201a" stroke-width="8">
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(0)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(60)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(120)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(180)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(240)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(300)"/>
+                    </g>
+                    <g stroke="#eef1e8" stroke-width="3.6">
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(0)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(60)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(120)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(180)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(240)"/>
+                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(300)"/>
+                    </g>
+                </g>
+                <circle r="7" fill="#b7beb1" stroke="#1c201a" stroke-width="2.4"/>
             </g>
         </defs>
-        <g class="xin-game-hen-layer">
-            <use href="#xin-game-hen" transform="translate(15 153) scale(.95)"/>
-            <use href="#xin-game-hen" transform="translate(15 309) scale(.95)"/>
-            <g transform="translate(650 0) scale(-1 1)">
-                <use href="#xin-game-hen" transform="translate(15 153) scale(.95)"/>
-                <use href="#xin-game-hen" transform="translate(15 309) scale(.95)"/>
-            </g>
+        <g class="xin-game-source-layer">
+            <use href="#xin-game-source" transform="translate(75 174)"/>
+            <use href="#xin-game-source" transform="translate(575 174)"/>
+            <use href="#xin-game-source" transform="translate(75 330)"/>
+            <use href="#xin-game-source" transform="translate(575 330)"/>
         </g>
         <g id="xin-game-target" opacity="0">
             <circle r="25" fill="none" stroke="#171c14" stroke-width="3" stroke-dasharray="6 5"/>
