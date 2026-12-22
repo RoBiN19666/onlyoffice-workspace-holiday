@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v64';
+    var BUILD = 'v65';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -110,32 +110,25 @@
         </g>
         <defs>
             <g id="xin-game-source">
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <g stroke="#1c201a" stroke-width="8">
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(0)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(60)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(120)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(180)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(240)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(300)"/>
-                    </g>
-                    <g stroke="#eef1e8" stroke-width="3.6">
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(0)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(60)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(120)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(180)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(240)"/>
-                        <path d="M0 -9 V-34 M0 -18 L-6 -24 M0 -18 L6 -24 M0 -27 L-5 -32 M0 -27 L5 -32" transform="rotate(300)"/>
-                    </g>
+                <g transform="rotate(-13 0 1)">
+                    <path d="M-33 -10 L-33 -41 Q-33 -54 0 -54 Q33 -54 33 -41 L33 -10 Z" fill="#d8dcd2" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M-25 -16 L-25 -38 Q-25 -46 0 -46 Q25 -46 25 -38 L25 -16 Z" fill="#f4f6f0" stroke="#1c201a" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M-30 -24 H30" fill="none" stroke="#1c201a" stroke-width="2.2"/>
                 </g>
-                <circle r="7" fill="#b7beb1" stroke="#1c201a" stroke-width="2.4"/>
+                <ellipse cx="0" cy="0" rx="35" ry="13" fill="#1c201a"/>
+                <path d="M-36 4 L-36 34 Q-36 43 -27 43 L27 43 Q36 43 36 34 L36 4 Q0 -6 -36 4 Z" fill="#eef1e8" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M-22 5 V42 M22 5 V42" fill="none" stroke="#20251e" stroke-width="6"/>
+                <rect x="-10" y="6" width="20" height="15" rx="3" fill="#1c201a"/>
+                <circle cx="0" cy="12" r="2.6" fill="#eef1e8"/>
+                <path d="M0 13 V18" stroke="#eef1e8" stroke-width="2" stroke-linecap="round"/>
+                <path d="M-32 -2 Q0 -11 32 -2" fill="none" stroke="#eef1e8" stroke-width="1.4" opacity=".55"/>
             </g>
         </defs>
         <g class="xin-game-source-layer">
-            <use href="#xin-game-source" transform="translate(75 174)"/>
-            <use href="#xin-game-source" transform="translate(575 174)"/>
-            <use href="#xin-game-source" transform="translate(75 330)"/>
-            <use href="#xin-game-source" transform="translate(575 330)"/>
+            <use href="#xin-game-source" transform="translate(39 174)"/>
+            <use href="#xin-game-source" transform="translate(611 174) scale(-1 1)"/>
+            <use href="#xin-game-source" transform="translate(39 330)"/>
+            <use href="#xin-game-source" transform="translate(611 330) scale(-1 1)"/>
         </g>
         <g id="xin-game-target" opacity="0">
             <circle r="25" fill="none" stroke="#171c14" stroke-width="3" stroke-dasharray="6 5"/>
