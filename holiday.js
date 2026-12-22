@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v72';
+    window.__xinNYBuild = 'v73';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';

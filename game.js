@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v72';
+    var BUILD = 'v73';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -11,7 +11,7 @@
     var SVG_NS = 'http://www.w3.org/2000/svg';
     var MASCOT_SVG_TEXT = null;
     var SIDE_SHIFT = 681.82;
-    var ITEM_FRAME_MS = 90;
+    var ITEM_FRAME_COUNT = 6;
 
     // The four conveyors: two floors, two sides.  Each lane belongs to one of the
     // Foundation's four directions; the golden spiral is a rare bonus.
@@ -500,7 +500,7 @@
             lane: item.lane,
             type: item.type,
             pts: item.pts,
-            lastStep: null
+            lastFrame: null
         };
         positionItem(S.active[item.idx], elapsed);
     }
@@ -508,14 +508,18 @@
     function positionItem(record, elapsed) {
         var lane = LANES[record.lane] || LANES.LT;
         var span = Math.max(1, record.a - record.s);
-        var stepped = Math.floor(elapsed / ITEM_FRAME_MS) * ITEM_FRAME_MS;
-        if (record.lastStep === stepped) return;
-        record.lastStep = stepped;
-        var progress = (stepped - record.s) / span;
+        var progress = (elapsed - record.s) / span;
         if (progress < 0) progress = 0;
         if (progress > 1) progress = 1;
-        var x = lane.x0 + (lane.x1 - lane.x0) * progress;
-        var y = lane.y0 + (lane.y1 - lane.y0) * progress;
+        var frame = Math.min(
+            ITEM_FRAME_COUNT - 1,
+            Math.floor(progress * ITEM_FRAME_COUNT)
+        );
+        if (record.lastFrame === frame) return;
+        record.lastFrame = frame;
+        var slot = frame / (ITEM_FRAME_COUNT - 1);
+        var x = lane.x0 + (lane.x1 - lane.x0) * slot;
+        var y = lane.y0 + (lane.y1 - lane.y0) * slot;
         record.el.setAttribute(
             'transform',
             'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'
