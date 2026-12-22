@@ -159,7 +159,7 @@
 }
 
 #xin-game-mascot-host {
-    filter: grayscale(1) contrast(1.25) brightness(1.04);
+    filter: grayscale(1) brightness(.75) sepia(.8) hue-rotate(65deg) saturate(.55) contrast(1.15);
 }
 
 .xin-game-hud {
