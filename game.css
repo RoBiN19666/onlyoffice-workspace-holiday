@@ -394,6 +394,12 @@
     text-align: right;
 }
 
+.xin-game-table th,
+.xin-game-table th.xin-game-col-date,
+.xin-game-table th.xin-game-col-score {
+    text-align: center;
+}
+
 .xin-game-empty {
     padding: 34px 10px;
     font-size: 16px;
