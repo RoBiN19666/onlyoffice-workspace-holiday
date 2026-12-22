@@ -33,6 +33,8 @@ install -m 644 "$(dirname "$0")/mascot.svg" "$WEB_DIR/mascot.svg"
 install -m 644 "$(dirname "$0")/game.css" "$WEB_DIR/game.css"
 install -m 644 "$(dirname "$0")/game.js" "$WEB_DIR/game.js"
 install -m 644 "$(dirname "$0")/game-mascot.svg" "$WEB_DIR/game-mascot.svg"
+install -m 644 "$(dirname "$0")/game-lcd.otf" "$WEB_DIR/game-lcd.otf"
+install -m 644 "$(dirname "$0")/game-lcd-LICENSE.txt" "$WEB_DIR/game-lcd-LICENSE.txt"
 sed -i '1s/^\xEF\xBB\xBF//' "$WEB_DIR/holiday.css" "$WEB_DIR/holiday.js" "$WEB_DIR/game.css" "$WEB_DIR/game.js" "$WEB_DIR/game-mascot.svg"
 
 echo "==> installing game service"
@@ -72,7 +74,7 @@ Reload the portal with Ctrl+F5. You should see:
 
 Secret game:
   7 rapid clicks on the kite on the login page open the retro handheld.
-  The "Золотой фонд" table stores each portal user's best score and the date
+  The "Таблица рекордов" table stores each portal user's best score and the date
   it was set.  A game played before login is saved automatically after the
   successful login in the same browser.
 

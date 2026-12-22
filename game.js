@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v63';
+    var BUILD = 'v64';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -172,6 +172,10 @@
                     '</div>' +
                     '<div class="xin-game-message" id="xin-game-message"></div>' +
                 '</div>' +
+                '<span class="xin-game-redwell xin-game-redwell-1" aria-hidden="true"></span>' +
+                '<span class="xin-game-redwell xin-game-redwell-2" aria-hidden="true"></span>' +
+                '<span class="xin-game-redwell xin-game-redwell-3" aria-hidden="true"></span>' +
+                '<span class="xin-game-redwell xin-game-redwell-4" aria-hidden="true"></span>' +
                 '<button class="xin-game-redbtn xin-game-redbtn-1" type="button" data-side="L" aria-label="Влево"></button>' +
                 '<button class="xin-game-redbtn xin-game-redbtn-2" type="button" data-side="R" aria-label="Вправо"></button>' +
                 '<button class="xin-game-redbtn xin-game-redbtn-3" type="button" data-level="T" aria-label="Верхний этаж"></button>' +
@@ -763,10 +767,12 @@
             ? Math.sin(now / 340) * 5
             : 0;
         var lift = (0.5 - S.poseLevel) * 70;
+        var flip = -S.poseSide;
         var root =
             'translate(' + (S.poseSide * 46).toFixed(2) + ' ' +
             (bob + lift).toFixed(2) + ') ' +
-            'rotate(' + (S.poseSide * 7).toFixed(2) + ' 830 1050)';
+            'rotate(' + (S.poseSide * 7).toFixed(2) + ' 830 1050) ' +
+            'translate(830 0) scale(' + flip.toFixed(3) + ' 1) translate(-830 0)';
         S.mascotRoot.setAttribute('transform', root);
 
         if (S.armLeft) {

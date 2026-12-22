@@ -1,4 +1,12 @@
 /* Secret retro game — loaded lazily by game.js.  All rules are prefixed. */
+@font-face {
+    font-family: "XinLCD";
+    src: url("game-lcd.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 .xin-game-overlay,
 .xin-game-overlay * {
     box-sizing: border-box;
@@ -25,6 +33,14 @@
     height: 660px;
     flex: 0 0 auto;
     transform-origin: center center;
+}
+
+/* Everything inside the LCD uses the segmented 14-segment typeface. */
+.xin-game-screen,
+.xin-game-screen * {
+    font-family: "XinLCD", "Courier New", monospace !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
 }
 
 .xin-game-device {
@@ -121,19 +137,19 @@
     position: absolute;
     left: 28px;
     top: 21px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1.6px;
-    color: rgba(43, 52, 41, .55);
+    letter-spacing: 1.25px;
+    color: rgba(43, 52, 41, .66);
 }
 
 .xin-game-score {
     font-family: Consolas, "Courier New", monospace;
-    font-size: 31px;
+    font-size: 34px;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 8px;
-    color: rgba(43, 52, 41, .66);
+    letter-spacing: 5px;
+    color: rgba(43, 52, 41, .74);
     font-variant-numeric: tabular-nums;
 }
 
@@ -143,10 +159,10 @@
     align-items: center;
     gap: 8px;
     padding-top: 48px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.1px;
-    color: rgba(43, 52, 41, .55);
+    letter-spacing: .9px;
+    color: rgba(43, 52, 41, .66);
 }
 
 .xin-game-pips {
@@ -471,8 +487,44 @@
     top: 179px;
 }
 
+.xin-game-redwell {
+    position: absolute;
+    z-index: 0;
+    width: 74px;
+    height: 74px;
+    border: 3px solid #c8c4b9;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 40% 30%, #f2efe6 0%, #e6e3da 58%, #d4d0c5 100%);
+    box-shadow:
+        0 10px 14px rgba(0, 0, 0, .28),
+        inset 0 1px 2px rgba(255, 255, 255, .72);
+    pointer-events: none;
+}
+
+.xin-game-redwell-1 {
+    left: 49px;
+    top: 271px;
+}
+
+.xin-game-redwell-2 {
+    left: 49px;
+    top: 396px;
+}
+
+.xin-game-redwell-3 {
+    right: 49px;
+    top: 271px;
+}
+
+.xin-game-redwell-4 {
+    right: 49px;
+    top: 396px;
+}
+
 .xin-game-redbtn {
     position: absolute;
+    z-index: 1;
     width: 52px;
     height: 52px;
     margin: 0;
@@ -482,12 +534,9 @@
     background:
         radial-gradient(circle at 34% 26%, #ffb0a6 0%, #f04a3e 23%, #c8231d 52%, #940e0c 80%, #6d0707 100%);
     box-shadow:
-        0 0 0 2px rgba(255, 255, 255, .38),
-        0 0 0 8px #e6e3da,
-        0 0 0 11px #c8c4b9,
-        0 10px 14px rgba(0, 0, 0, .28),
         inset 0 5px 8px rgba(255, 255, 255, .45),
-        inset 0 -8px 11px rgba(65, 0, 0, .5);
+        inset 0 -8px 11px rgba(65, 0, 0, .5),
+        0 2px 4px rgba(0, 0, 0, .28);
     cursor: pointer;
 }
 
