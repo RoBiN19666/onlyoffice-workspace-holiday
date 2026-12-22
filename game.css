@@ -159,7 +159,7 @@
 }
 
 #xin-game-mascot-host {
-    filter: url(#xin-game-mascot-ink);
+    filter: url(#xin-game-mascot-ink) blur(.5px);
 }
 
 .xin-game-hud {

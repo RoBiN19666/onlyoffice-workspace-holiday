@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v79';
+    var BUILD = 'v80';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -236,7 +236,7 @@
                         STATIC_SVG +
                     '</svg>' +
                     '<div class="xin-game-hud">' +
-                        '<div class="xin-game-brand">ФОНД ЗОЛОТОГО СЕЧЕНИЯ</div>' +
+                        '<div class="xin-game-brand">ФОНД «ЗОЛОТОЕ СЕЧЕНИЕ»</div>' +
                         '<div class="xin-game-misses"><span>ПРОМАХИ</span><span class="xin-game-pips" id="xin-game-pips">' +
                             '<i class="xin-game-pip"></i><i class="xin-game-pip"></i><i class="xin-game-pip"></i>' +
                         '</span></div>' +
