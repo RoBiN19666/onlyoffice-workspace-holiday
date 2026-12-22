@@ -13,7 +13,7 @@
     'use strict';
     if (window.__xinNYInit) return;
     window.__xinNYInit = true;
-    window.__xinNYBuild = 'v82';
+    window.__xinNYBuild = 'v83';
 
     var OFF_KEY = 'xinNYOff';
     var GREET_KEY = 'xinNYGreet';
@@ -605,6 +605,13 @@
             var cw = window.innerWidth || 1;
             var ch = window.innerHeight || 1;
             var count = Math.max(18, Math.min(32, Math.floor(cw / 60)));
+            var narrow = cw <= 1023;
+            if (narrow) {
+                // Phones have less space and the fixed 18-flake desktop
+                // minimum can look like isolated spots.  Consider height too
+                // so the snowfall covers the whole narrow viewport.
+                count = Math.max(28, Math.min(40, Math.round(cw * ch / 10000)));
+            }
             flakes = [];
             for (var i = 0; i < count; i++) {
                 var size = (light ? 3.0 : 2.9) + Math.random() * 3.4;
@@ -612,8 +619,14 @@
                 // keep the smallest flakes as classic six-arm shapes so they
                 // do not collapse into featureless specks
                 if (size < 4.0) shape = Math.floor(Math.random() * 3);
+                var x = Math.random() * cw;
+                if (narrow) {
+                    // Stratify across the width instead of relying on 18-40
+                    // independent random X values, which can leave large gaps.
+                    x = ((i + 0.5 + (Math.random() - 0.5) * 0.7) / count) * cw;
+                }
                 flakes.push({
-                    x: Math.random() * cw,
+                    x: x,
                     y: Math.random() * ch,
                     size: size,
                     s: 0.35 + Math.random() * 1.05,
