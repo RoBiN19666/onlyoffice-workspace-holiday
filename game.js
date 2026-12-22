@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v67';
+    var BUILD = 'v68';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
@@ -149,10 +149,6 @@
             <use href="#xin-game-source" transform="translate(611 174) scale(-1 1)"/>
             <use href="#xin-game-source" transform="translate(39 330)"/>
             <use href="#xin-game-source" transform="translate(611 330) scale(-1 1)"/>
-        </g>
-        <g id="xin-game-target" opacity="0">
-            <circle r="25" fill="none" stroke="#171c14" stroke-width="3" stroke-dasharray="6 5"/>
-            <circle r="3.5" fill="#171c14"/>
         </g>
         <g id="xin-game-items"></g>
         <g id="xin-game-mascot-host" transform="translate(325 118) scale(0.145) translate(-830 -99)"></g>
@@ -358,7 +354,7 @@
         S.level = 'B';
         S.poseSide = -1;
         S.poseLevel = 0;
-        S.target.setAttribute('opacity', '0');
+        if (S.target) S.target.setAttribute('opacity', '0');
         setMessageHtml(
             '<div class="xin-game-msg-kicker">СЕКРЕТНЫЙ УРОВЕНЬ</div>' +
             '<div class="xin-game-msg-title">Готовим</div>' +
