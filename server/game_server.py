@@ -307,6 +307,12 @@ def _ci_get(data, *names):
 def portal_user_from_self(data):
     if not isinstance(data, dict):
         return None
+    # ONLYOFFICE API responses are normally wrapped as
+    # {"status": 0, "statusCode": 200, "response": {...}}.  Some builds
+    # return the profile object directly.  Handle both forms.
+    nested = _ci_get(data, "response")
+    if isinstance(nested, dict) and _ci_get(nested, "id", "userId", "user_id"):
+        data = nested
     user_id = _ci_get(data, "id", "userId", "user_id")
     if not user_id:
         return None
