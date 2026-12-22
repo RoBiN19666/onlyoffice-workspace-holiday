@@ -476,19 +476,83 @@
         var snowSpritesLight = null;
         var snowRaf = 0;
         var snowLast = 0;
+        var snowViewW = 0;
+        var snowViewH = 0;
+        var snowDpr = 0;
+        var snowViewportListenersBound = false;
 
         // ------------------------------------------------------------- snow
-        function sizeSnow() {
-            if (!snowCanvas) return;
+        function snowViewportSize() {
+            // A background tab can temporarily report a zero-sized viewport.
+            // Never resize the canvas to that state: when the tab comes back
+            // the canvas would be stretched and the flakes would look squashed.
+            if (document.hidden) return null;
+            var w = window.innerWidth ||
+                (document.documentElement && document.documentElement.clientWidth) || 0;
+            var h = window.innerHeight ||
+                (document.documentElement && document.documentElement.clientHeight) || 0;
+            if (w < 1 || h < 1) return null;
+            return { w: w, h: h };
+        }
+        function snowDprFor(width, height) {
             // Match the physical screen resolution so small snowflakes stay
             // crisp (browser zoom raises devicePixelRatio too). Cap the backing
             // store at ~6 MP to keep the 24 fps loop cheap on huge screens.
             var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-            var area = Math.max(1, window.innerWidth * window.innerHeight);
+            var area = Math.max(1, width * height);
             if (area * dpr * dpr > 6000000) dpr = Math.max(1, Math.sqrt(6000000 / area));
-            snowCanvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
-            snowCanvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+            return dpr;
+        }
+        function sizeSnow(viewport) {
+            if (!snowCanvas) return false;
+            var vp = viewport || snowViewportSize();
+            if (!vp) return false;
+            var dpr = snowDprFor(vp.w, vp.h);
+            snowCanvas.width = Math.max(1, Math.round(vp.w * dpr));
+            snowCanvas.height = Math.max(1, Math.round(vp.h * dpr));
+            // Keep the CSS box in sync with the backing store.  100vw/100vh in
+            // the stylesheet can differ from window.innerWidth/innerHeight on
+            // mobile (dynamic browser bars), which stretches the bitmap.
+            snowCanvas.style.width = vp.w + 'px';
+            snowCanvas.style.height = vp.h + 'px';
             if (snowCtx) snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            snowViewW = vp.w;
+            snowViewH = vp.h;
+            snowDpr = dpr;
+            return true;
+        }
+        function syncSnowViewport(force) {
+            if (!snowCanvas || !snowCtx) return false;
+            var vp = snowViewportSize();
+            if (!vp) return false;
+            var dpr = snowDprFor(vp.w, vp.h);
+            var backingW = Math.max(1, Math.round(vp.w * dpr));
+            var backingH = Math.max(1, Math.round(vp.h * dpr));
+            var unchanged = !force &&
+                vp.w === snowViewW && vp.h === snowViewH && dpr === snowDpr &&
+                snowCanvas.width === backingW && snowCanvas.height === backingH &&
+                snowCanvas.style.width === vp.w + 'px' &&
+                snowCanvas.style.height === vp.h + 'px';
+            if (unchanged) return false;
+            if (!sizeSnow(vp)) return false;
+            makeFlakes();
+            return true;
+        }
+        function bindSnowViewportListeners() {
+            if (snowViewportListenersBound) return;
+            snowViewportListenersBound = true;
+            var onViewportChange = function () {
+                syncSnowViewport(false);
+            };
+            window.addEventListener('resize', onViewportChange);
+            window.addEventListener('orientationchange', onViewportChange);
+            window.addEventListener('pageshow', onViewportChange);
+            window.addEventListener('focus', onViewportChange);
+            document.addEventListener('visibilitychange', onViewportChange);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', onViewportChange);
+                window.visualViewport.addEventListener('scroll', onViewportChange);
+            }
         }
         function buildSnowSprites() {
             var color = light ? '#547eb6' : '#ffffff';
@@ -602,8 +666,9 @@
         }
         function makeFlakes() {
             if (snowSpritesLight !== light || !snowSprites.length) buildSnowSprites();
-            var cw = window.innerWidth || 1;
-            var ch = window.innerHeight || 1;
+            var cw = snowViewW || (snowCanvas && snowCanvas.clientWidth) || 0;
+            var ch = snowViewH || (snowCanvas && snowCanvas.clientHeight) || 0;
+            if (!cw || !ch) return;
             var count = Math.max(18, Math.min(32, Math.floor(cw / 60)));
             var narrow = cw <= 1023;
             if (narrow) {
@@ -642,8 +707,8 @@
         function drawSnow(time) {
             if (!snowCtx || !snowCanvas) return;
             if (snowSpritesLight !== light || !snowSprites.length) buildSnowSprites();
-            var w = window.innerWidth || snowCanvas.width;
-            var h = window.innerHeight || snowCanvas.height;
+            var w = snowViewW || snowCanvas.clientWidth || 1;
+            var h = snowViewH || snowCanvas.clientHeight || 1;
             // Clear the whole backing store in physical pixels.  Clearing a
             // CSS-sized rectangle under the DPR transform can leave a thin
             // unpainted strip at the right edge when devicePixelRatio is
@@ -675,6 +740,10 @@
         function snowTick(time) {
             snowRaf = 0;
             if (!enabled || reduced || !snowCtx) return;
+            // Catch resizes that happened while a background tab was paused
+            // (or while the browser was changing its viewport without a resize
+            // event we could observe).
+            syncSnowViewport(false);
             if (snowLast && (time - snowLast) < SNOW_INTERVAL) {
                 snowRaf = window.requestAnimationFrame(snowTick);
                 return;
@@ -691,10 +760,7 @@
                 snowCanvas.id = 'xin-snow';
                 document.body.appendChild(snowCanvas);
                 snowCtx = snowCanvas.getContext('2d');
-                window.addEventListener('resize', function () {
-                    sizeSnow();
-                    makeFlakes();
-                });
+                bindSnowViewportListeners();
             }
             sizeSnow();
             makeFlakes();
