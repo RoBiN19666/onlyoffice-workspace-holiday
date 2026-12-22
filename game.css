@@ -5,6 +5,16 @@
     font-weight: 400;
     font-style: normal;
     font-display: swap;
+    unicode-range: U+0020, U+0041-005A, U+0061-007A, U+0400-04FF;
+}
+
+@font-face {
+    font-family: "XinLCDDigits";
+    src: url("game-lcd-digits.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0030-0039;
 }
 
 .xin-game-overlay,
@@ -35,10 +45,11 @@
     transform-origin: center center;
 }
 
-/* Everything inside the LCD uses the segmented 14-segment typeface. */
+/* Letters use the 14-segment LCD face, digits a clearer 7-segment face;
+   punctuation falls back to a normal sans-serif for legibility. */
 .xin-game-screen,
 .xin-game-screen * {
-    font-family: "XinLCD", "Courier New", monospace !important;
+    font-family: "XinLCDDigits", "XinLCD", "Segoe UI", Arial, sans-serif !important;
     font-weight: 400 !important;
     font-style: normal !important;
 }

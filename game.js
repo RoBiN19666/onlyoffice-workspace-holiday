@@ -3,7 +3,7 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v65';
+    var BUILD = 'v66';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
