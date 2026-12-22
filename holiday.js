@@ -850,7 +850,7 @@
         function renderGarland() {
             if (!garland) return;
             var w = Math.max(320, window.innerWidth || 1200);
-            var h = 26;
+            var h = 16;
             var base = 1;
             var sag = 3;
             var period = 240;
