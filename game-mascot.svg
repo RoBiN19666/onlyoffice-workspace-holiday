@@ -290,8 +290,8 @@
 <path d="M951,1991c3.71-.06,7.42-.09,11.13-.12c.52-.01,.52-.01,3.17-.06c5.39-.03,9.62,.23,14.7,2.18c2.28,.28,4.58,.48,6.88,.63c.57,.03,.57,.03,3.49,.22c.43,.03,.43,.03,2.63,.15c0,.33,0,.66,0,1c-3.6,.06-7.21,.09-10.81,.13c-1.03,.01-2.05,.03-3.11,.05c-.98,0-1.96,.01-2.97,.02c-.91,.01-1.82,.02-2.75,.03C971,1995,971,1995,968,1993c-1.9-.32-1.9-.32-4.01-.41c-.76-.04-1.52-.08-2.3-.12c-.78-.03-1.57-.06-2.38-.09c-.4-.02-.4-.02-2.41-.12c-1.97-.1-3.93-.18-5.9-.26c0-.33,0-.66,0-1Z" fill="#9FA09F"/>
 <path d="M1100,1803c9.6-.23,19.07,.66,28.63,1.5c1.68,.14,3.37,.29,5.06,.43c4.1,.35,8.21,.71,12.31,1.07c0,.33,0,.66,0,1c-4.15,.03-8.29,.05-12.44,.06c-1.18,.01-2.37,.02-3.59,.03c-1.12,0-2.24,0-3.4,.01c-.52,0-.52,0-3.16,.01c-2.41-.11-2.41-.11-3.41-1.11c-1.49-.16-2.98-.25-4.47-.32c-.45-.02-.45-.02-2.73-.12c-.94-.04-1.89-.08-2.86-.12c-.95-.05-1.9-.09-2.88-.13c-2.35-.11-4.71-.21-7.06-.31c0-.66,0-1.32,0-2Z" fill="#280C01"/>
 </g>
-  <g id="xin-game-arm-left" transform="rotate(0 480 1280)" mask="url(#xin-game-arm-mask)"><use href="#xin-game-art-body"/></g>
-  <g id="xin-game-arm-right" transform="rotate(0 1180 1280)"><g transform="translate(1660 0) scale(-1 1)" mask="url(#xin-game-arm-mask)"><use href="#xin-game-art-body"/></g></g>
+  <g transform="translate(50 0)"><g id="xin-game-arm-left" transform="rotate(0 480 1280)" mask="url(#xin-game-arm-mask)"><use href="#xin-game-art-body"/></g></g>
+  <g transform="translate(-50 0)"><g id="xin-game-arm-right" transform="rotate(0 1180 1280)"><g transform="translate(1660 0) scale(-1 1)" mask="url(#xin-game-arm-mask)"><use href="#xin-game-art-body"/></g></g></g>
   <g id="xin-game-body-base" clip-path="url(#xin-game-body-clip)"><use href="#xin-game-art-body"/></g>
   <g clip-path="url(#xin-game-body-clip)">
     <ellipse cx="900" cy="1460" rx="120" ry="130" fill="#ffffff"/>

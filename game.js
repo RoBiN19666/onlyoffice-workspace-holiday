@@ -3,13 +3,14 @@
 
     if (window.XinGame) return;
 
-    var BUILD = 'v66';
+    var BUILD = 'v67';
     window.__xinGameBuild = BUILD;
 
     var API = '/holiday-game/api/';
     var PENDING_KEY = 'xinGamePending';
     var SVG_NS = 'http://www.w3.org/2000/svg';
     var MASCOT_SVG_TEXT = null;
+    var SIDE_SHIFT = 586.2;
 
     // The four trays: two floors, two sides.  Each lane belongs to one of the
     // Foundation's four directions; the golden spiral is a rare bonus.
@@ -31,6 +32,8 @@
         message: null,
         itemsLayer: null,
         mascotRoot: null,
+        ghostLeft: null,
+        ghostRight: null,
         armLeft: null,
         armRight: null,
         feathers: null,
@@ -96,6 +99,14 @@
         <g class="xin-game-watermark" opacity=".13" fill="none" stroke="#252c21" stroke-width="2.2" stroke-linecap="round">
             <path d="M345 217 C447 222 444 320 345 320 C198 320 208 160 345 160 C507 160 522 360 345 365 C122 370 111 95 345 95"/>
         </g>
+        <g class="xin-game-mascot-ghosts" aria-hidden="true" transform="translate(325 118) scale(0.145) translate(-830 -99)">
+            <g id="xin-game-ghost-left" class="xin-game-ghost" transform="translate(-586.2 35) rotate(-7 830 1050)">
+                <image href="/holiday/game-mascot.svg" x="0" y="0" width="1660" height="2433" filter="url(#xin-game-ghost-filter)"/>
+            </g>
+            <g id="xin-game-ghost-right" class="xin-game-ghost" transform="translate(586.2 35) rotate(7 830 1050) translate(830 0) scale(-1 1) translate(-830 0)">
+                <image href="/holiday/game-mascot.svg" x="0" y="0" width="1660" height="2433" filter="url(#xin-game-ghost-filter)"/>
+            </g>
+        </g>
         <g class="xin-game-lanes" fill="none" stroke="#20261d" stroke-width="5" stroke-linecap="round" opacity=".82">
             <path d="M75 174 L240 250"/>
             <path d="M575 174 L410 250"/>
@@ -109,6 +120,15 @@
             <path d="M575 330 L410 350"/>
         </g>
         <defs>
+            <filter id="xin-game-ghost-filter" color-interpolation-filters="sRGB">
+                <feColorMatrix type="luminanceToAlpha" in="SourceGraphic" result="luma"/>
+                <feComponentTransfer in="luma" result="dark">
+                    <feFuncA type="table" tableValues="1 1 0.35 0 0 0"/>
+                </feComponentTransfer>
+                <feFlood flood-color="#7b8176" result="color"/>
+                <feComposite in="color" in2="dark" operator="in" result="ghost"/>
+                <feComposite in="ghost" in2="SourceGraphic" operator="in"/>
+            </filter>
             <g id="xin-game-source">
                 <g transform="rotate(-13 0 1)">
                     <path d="M-33 -10 L-33 -41 Q-33 -54 0 -54 Q33 -54 33 -41 L33 -10 Z" fill="#d8dcd2" stroke="#1c201a" stroke-width="3" stroke-linejoin="round"/>
@@ -753,7 +773,7 @@
         if (!S.mascotRoot) return;
         var targetSide = S.side === 'L' ? -1 : 1;
         var targetLevel = S.level === 'T' ? 1 : 0;
-        S.poseSide += (targetSide - S.poseSide) * 0.23;
+        S.poseSide = targetSide;
         S.poseLevel += (targetLevel - S.poseLevel) * 0.23;
 
         var bob = S.mode === 'playing'
@@ -762,11 +782,29 @@
         var lift = (0.5 - S.poseLevel) * 70;
         var flip = -S.poseSide;
         var root =
-            'translate(' + (S.poseSide * 46).toFixed(2) + ' ' +
+            'translate(' + (S.poseSide * SIDE_SHIFT).toFixed(2) + ' ' +
             (bob + lift).toFixed(2) + ') ' +
             'rotate(' + (S.poseSide * 7).toFixed(2) + ' 830 1050) ' +
             'translate(830 0) scale(' + flip.toFixed(3) + ' 1) translate(-830 0)';
         S.mascotRoot.setAttribute('transform', root);
+
+        if (S.ghostLeft) {
+            S.ghostLeft.setAttribute(
+                'transform',
+                'translate(' + (-SIDE_SHIFT).toFixed(1) + ' ' +
+                    lift.toFixed(2) + ') rotate(-7 830 1050)'
+            );
+            S.ghostLeft.style.opacity = S.side === 'L' ? '0' : '';
+        }
+        if (S.ghostRight) {
+            S.ghostRight.setAttribute(
+                'transform',
+                'translate(' + SIDE_SHIFT.toFixed(1) + ' ' +
+                    lift.toFixed(2) + ') rotate(7 830 1050) ' +
+                    'translate(830 0) scale(-1 1) translate(-830 0)'
+            );
+            S.ghostRight.style.opacity = S.side === 'R' ? '0' : '';
+        }
 
         if (S.armLeft) {
             S.armLeft.setAttribute(
@@ -1045,6 +1083,8 @@
             S.overlay.querySelectorAll('.xin-game-pip')
         );
         S.mascotRoot = qs('#xin-game-mascot-root', S.overlay);
+        S.ghostLeft = qs('#xin-game-ghost-left', S.overlay);
+        S.ghostRight = qs('#xin-game-ghost-right', S.overlay);
         S.armLeft = qs('#xin-game-arm-left', S.overlay);
         S.armRight = qs('#xin-game-arm-right', S.overlay);
         S.feathers = qs('#xin-game-art-top', S.overlay);

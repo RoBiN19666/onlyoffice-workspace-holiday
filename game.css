@@ -54,6 +54,15 @@
     font-style: normal !important;
 }
 
+.xin-game-ghost {
+    opacity: .38;
+    pointer-events: none;
+}
+
+.xin-game-mascot-ghosts {
+    pointer-events: none;
+}
+
 .xin-game-device {
     position: relative;
     width: 1050px;
@@ -155,6 +164,8 @@
 }
 
 .xin-game-score {
+    position: relative;
+    isolation: isolate;
     font-family: Consolas, "Courier New", monospace;
     font-size: 34px;
     font-weight: 700;
@@ -162,6 +173,16 @@
     letter-spacing: 5px;
     color: rgba(43, 52, 41, .74);
     font-variant-numeric: tabular-nums;
+}
+
+.xin-game-score::before {
+    content: "8888";
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    color: rgba(43, 52, 41, .12);
+    pointer-events: none;
 }
 
 .xin-game-misses {
